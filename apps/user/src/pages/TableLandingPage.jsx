@@ -78,9 +78,9 @@ export function TableLandingPage() {
   const [searchParams] = useSearchParams();
   const isSwitching = searchParams.get('switch') === '1';
   const staffDeskUrl =
-    import.meta.env.DEV && window.location.port === '5173'
-      ? `${window.location.protocol}//${window.location.hostname}:5174/admin`
-      : '/admin';
+    import.meta.env.DEV
+  ? `${window.location.protocol}//${window.location.hostname}:5174/admin/login`
+  : 'https://admin.apnatea.com/admin/login';
 
   const { showToast } = useToast();
   const {
