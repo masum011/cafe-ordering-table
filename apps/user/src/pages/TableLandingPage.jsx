@@ -80,7 +80,7 @@ export function TableLandingPage() {
   const staffDeskUrl =
     import.meta.env.DEV
   ? `${window.location.protocol}//${window.location.hostname}:5174/admin/login`
-  : 'https://admin.apnatea.com/admin/login';
+  : 'https://adminapna.netlify.app/admin/login';
 
   const { showToast } = useToast();
   const {
