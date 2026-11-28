@@ -80,7 +80,7 @@ export function TableLandingPage() {
   const staffDeskUrl =
     import.meta.env.DEV
   ? `${window.location.protocol}//${window.location.hostname}:5174/admin/login`
-  : 'https://adminapna.netlify.app/admin/login';
+  : 'https://admin.apnatea.com/admin/login';
 
   const { showToast } = useToast();
   const {
@@ -170,7 +170,7 @@ export function TableLandingPage() {
             </span>
           </div>
           <a
-            href='https://adminapna.netlify.app/admin/login'
+            href={staffDeskUrl}
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E7E5E0] text-xs font-medium text-[#1C1917] hover:bg-[#F3F2EE] flex items-center gap-1.5 whitespace-nowrap"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#D92626]" />
