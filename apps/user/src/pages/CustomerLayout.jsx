@@ -69,7 +69,7 @@ export function CustomerLayout() {
   const activeRoundsCount = (activeSession?.orders || []).filter((o) => o.status !== 'Cancelled').length;
 
   return (
-    <div className="min-h-dvh bg-[#F7F6F3] text-[#1C1917] flex flex-col">
+    <div className="customer-theme min-h-dvh bg-[#F7F6F3] text-[#1C1917] flex flex-col">
       {/* Ultra-Clean Single-Row Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-[#EAE7E1]">
         <div className="max-w-7xl mx-auto px-3.5 md:px-6 h-14 flex items-center justify-between gap-3">

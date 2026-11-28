@@ -12,6 +12,7 @@ import { MenuPage } from './pages/MenuPage.jsx';
 import { CartPage } from './pages/CartPage.jsx';
 import { ActiveOrderPage } from './pages/ActiveOrderPage.jsx';
 import { OrderHistoryPage } from './pages/OrderHistoryPage.jsx';
+import { FranchisePage } from './pages/FranchisePage.jsx';
 
 const ROUTE_SEO = {
   '/': {
@@ -25,6 +26,12 @@ const ROUTE_SEO = {
     description:
       'Browse the full ApnaTea menu in Chanchal, Malda: Gur Chai, Masala Tea, Elaichi Tea, Adrak Tea, Hot & Cold Coffee, Shakes, Energy Drinks & Soft Drinks.',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  },
+  '/franchise': {
+    title: 'ApnaTea Franchise | Investment & Contact',
+    description:
+      'Explore the ApnaTea franchise opportunity, estimated investment range, and owner contact details.',
+    robots: 'index, follow',
   },
   '/cart': {
     title: 'Your Cart | ApnaTea',
@@ -93,6 +100,7 @@ function UserRoutes() {
   return (
     <Routes>
       <Route path="/" element={<TableLandingPage />} />
+      <Route path="/franchise" element={<FranchisePage />} />
       <Route path="/table/:tableNumber" element={<TableEntryRedirect />} />
 
       <Route element={<CustomerLayout />}>

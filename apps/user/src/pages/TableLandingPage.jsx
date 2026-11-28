@@ -2,7 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { QrCode, ArrowRight, ShieldCheck, Store, Bike, MapPin, Phone, User } from 'lucide-react';
+import {
+  QrCode,
+  ArrowRight,
+  ChevronRight,
+  Check,
+  Table2,
+  Coffee,
+  Store,
+  Bike,
+  MapPin,
+  Phone,
+  User,
+} from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { useSessionStore } from '@cafe/shared/store/useSessionStore.js';
 import { TableGridSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
@@ -47,7 +59,7 @@ export function TableEntryRedirect() {
 
   if (error) {
     return (
-      <div className="min-h-dvh flex items-center justify-center p-4 bg-[#FAFAF8]">
+      <div className="customer-theme min-h-dvh flex items-center justify-center p-4">
         <div className="max-w-sm w-full bg-white border border-[#E7E5E0] rounded-2xl p-6 text-center space-y-4">
           <p className="text-sm text-[#B91C1C] font-medium">{error}</p>
           <Link
@@ -62,7 +74,7 @@ export function TableEntryRedirect() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center p-6 bg-[#FAFAF8]">
+    <div className="customer-theme min-h-dvh flex flex-col items-center justify-center p-6">
       <img
         src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
         alt="ApnaTea"
@@ -77,10 +89,6 @@ export function TableLandingPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isSwitching = searchParams.get('switch') === '1';
-  const staffDeskUrl =
-    import.meta.env.DEV
-  ? `${window.location.protocol}//${window.location.hostname}:5174/admin/login`
-  : 'https://admin.apnatea.com/admin/login';
 
   const { showToast } = useToast();
   const {
@@ -156,80 +164,84 @@ export function TableLandingPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#FAFAF8] flex flex-col">
-      <header className="border-b border-[#E7E5E0] bg-white">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+    <div className="customer-theme min-h-dvh flex flex-col">
+      <header className="border-b border-[#E7E5E0] bg-white/80 backdrop-blur-md">
+        <div className="max-w-4xl mx-auto px-4 sm:px-10 h-[76px] sm:h-[84px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
-              alt="ApnaTea"
-              className="w-9 h-9 rounded-full object-contain shrink-0 shadow-2xs"
-            />
-            <span className="font-display font-bold text-base tracking-tight text-[#1C1917]">
+            <span className="w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full border-2 border-amber-500 flex items-center justify-center shrink-0">
+              <Coffee className="w-7 h-7 sm:w-8 sm:h-8 text-[#75451D]" strokeWidth={1.6} />
+            </span>
+            <span className="font-display font-bold text-[22px] sm:text-[30px] tracking-tight text-[#1C1917]">
               {outlet?.name || 'ApnaTea'}
             </span>
           </div>
-          <a
-            href={staffDeskUrl}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E7E5E0] text-xs font-medium text-[#1C1917] hover:bg-[#F3F2EE] flex items-center gap-1.5 whitespace-nowrap"
+          <Link
+            to="/franchise"
+            className="min-h-[44px] sm:min-h-[56px] px-4 sm:px-6 py-2 rounded-full border border-[#A8937E] text-base sm:text-[20px] font-medium text-[#4A3525] hover:bg-[#F3F2EE] flex items-center gap-2 whitespace-nowrap"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#D92626]" />
-            <span>Staff Desk</span>
-          </a>
+            <Store className="w-5 h-5 text-amber-700" />
+            <span>Franchise</span>
+          </Link>
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6 md:py-10 space-y-6">
-        <div className="max-w-xl flex items-center justify-between gap-4 bg-white border border-[#E7E5E0] rounded-2xl p-4 shadow-2xs">
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D92626] mb-1">
-              <QrCode className="w-3.5 h-3.5" />
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-10 pt-5 pb-8 space-y-6">
+        <section className="relative isolate min-h-[245px] sm:min-h-[270px] flex items-center overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute right-[-4%] top-1/2 -translate-y-1/2 w-[55%] sm:w-[48%] h-[82%] rounded-full bg-[radial-gradient(ellipse,rgba(224,175,112,0.34)_0%,rgba(232,202,162,0.2)_42%,transparent_74%)] blur-xl"
+          />
+          <div className="relative z-10 max-w-[72%] sm:max-w-[62%] py-5">
+            <div className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-amber-700 mb-3">
+              <QrCode className="w-5 h-5" />
               <span>Order Preference</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1C1917] tracking-tight leading-tight text-balance">
+            <h1 className="text-[30px] sm:text-[40px] font-bold text-[#38271B] tracking-tight leading-[1.12] text-balance">
               How would you like to order today?
             </h1>
-            <p className="text-xs text-[#6B6661] mt-1.5 font-medium leading-relaxed">
-              {outlet?.address || 'Ashapur Road, Chanchal, Malda Division, West Bengal'}
+            <p className="flex max-w-[190px] sm:max-w-[330px] items-start gap-2 text-sm sm:text-base text-[#725D49] mt-4 font-medium leading-relaxed">
+              <MapPin className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              <span>{outlet?.address || 'Ashapur Road, Chanchal, Malda Division, West Bengal'}</span>
             </p>
           </div>
-          <div className="w-24 h-20 sm:w-32 sm:h-24 rounded-xl overflow-hidden border border-[#E7E5E0] bg-[#F3F2EE] shrink-0">
-            <img
-              src="/assets/aistudio/apna-tea-outlet-480w_63ada6d8.webp"
-              alt={outlet?.name || 'ApnaTea Outlet'}
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-        </div>
+          <img
+            src="/assets/aistudio/apnatea-hero-chai.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute z-0 right-[-8%] sm:right-0 top-0 w-[56%] sm:w-[48%] max-w-[390px] h-auto object-contain pointer-events-none drop-shadow-[0_18px_22px_rgba(80,48,21,0.2)]"
+          />
+        </section>
 
         {/* Order Preference Cards: At Outlet vs Local Delivery */}
-        <div className="grid grid-cols-2 gap-3 max-w-xl" role="tablist" aria-label="Order Preference">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4" role="tablist" aria-label="Order Preference">
           <button
             type="button"
             role="tab"
             aria-selected={selectedPref === 'at_outlet'}
             onClick={() => setSelectedPref('at_outlet')}
-            className={`text-left rounded-2xl p-3.5 sm:p-4 border-2 transition-all flex flex-col gap-2 ${
+            className={`text-left rounded-[22px] px-4 sm:px-6 py-4 sm:py-[18px] border-2 transition-all flex flex-col gap-3 sm:gap-3 min-h-[164px] sm:min-h-[202px] ${
               selectedPref === 'at_outlet'
-                ? 'border-[#D92626] bg-[#FEF2F2]/60 shadow-xs'
-                : 'border-[#E7E5E0] bg-white hover:border-[#D6D3CD]'
+                ? 'border-amber-500 bg-[#FFF0D7] shadow-[0_8px_24px_rgba(166,99,24,0.12)]'
+                : 'border-[#DFCFBA] bg-[#FFFAF1]/85 backdrop-blur-sm hover:border-amber-500'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                  selectedPref === 'at_outlet' ? 'bg-[#D92626] text-white' : 'bg-[#F3F2EE] text-[#44403C]'
+                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex items-center justify-center ${
+                  selectedPref === 'at_outlet' ? 'bg-amber-500 text-[#3A210F]' : 'bg-[#F1E4D1] text-[#75451D]'
                 }`}
               >
-                <Store className="w-4.5 h-4.5" />
+                <Store className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
               {selectedPref === 'at_outlet' && (
-                <span className="text-[10px] font-bold uppercase tracking-wide text-[#D92626]">Selected</span>
+                <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-500 text-[#3A210F] flex items-center justify-center">
+                  <Check className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={3} />
+                </span>
               )}
             </div>
             <div>
-              <div className="text-sm font-bold text-[#1C1917]">At Outlet</div>
-              <div className="text-[11px] text-[#6B6661] leading-snug mt-0.5">
+              <div className="text-xl sm:text-[26px] font-bold text-[#352619]">At Outlet</div>
+              <div className="text-base sm:text-[20px] text-[#796958] leading-[1.25] mt-1">
                 Sit at Tables 01–12 &amp; order
               </div>
             </div>
@@ -240,27 +252,29 @@ export function TableLandingPage() {
             role="tab"
             aria-selected={selectedPref === 'local_delivery'}
             onClick={() => setSelectedPref('local_delivery')}
-            className={`text-left rounded-2xl p-3.5 sm:p-4 border-2 transition-all flex flex-col gap-2 ${
+            className={`text-left rounded-[22px] px-4 sm:px-6 py-4 sm:py-[18px] border-2 transition-all flex flex-col gap-3 sm:gap-3 min-h-[164px] sm:min-h-[202px] ${
               selectedPref === 'local_delivery'
-                ? 'border-[#D92626] bg-[#FEF2F2]/60 shadow-xs'
-                : 'border-[#E7E5E0] bg-white hover:border-[#D6D3CD]'
+                ? 'border-amber-500 bg-[#FFF0D7] shadow-[0_8px_24px_rgba(166,99,24,0.12)]'
+                : 'border-[#DFCFBA] bg-[#FFFAF1]/85 backdrop-blur-sm hover:border-amber-500'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                  selectedPref === 'local_delivery' ? 'bg-[#D92626] text-white' : 'bg-[#F3F2EE] text-[#44403C]'
+                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex items-center justify-center ${
+                  selectedPref === 'local_delivery' ? 'bg-amber-500 text-[#3A210F]' : 'bg-[#F1E4D1] text-[#75451D]'
                 }`}
               >
-                <Bike className="w-4.5 h-4.5" />
+                <Bike className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
               {selectedPref === 'local_delivery' && (
-                <span className="text-[10px] font-bold uppercase tracking-wide text-[#D92626]">Selected</span>
+                <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-500 text-[#3A210F] flex items-center justify-center">
+                  <Check className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={3} />
+                </span>
               )}
             </div>
             <div>
-              <div className="text-sm font-bold text-[#1C1917]">Local Delivery</div>
-              <div className="text-[11px] text-[#6B6661] leading-snug mt-0.5">
+              <div className="text-xl sm:text-[26px] font-bold text-[#352619]">Local Delivery</div>
+              <div className="text-base sm:text-[20px] text-[#796958] leading-[1.25] mt-1">
                 Delivered locally around Chanchal
               </div>
             </div>
@@ -276,11 +290,11 @@ export function TableLandingPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-3"
+              className="space-y-4 pt-3"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#1C1917]">Select Your Table</h2>
-                <span className="text-xs text-[#6B6661]">12 Tables</span>
+                <h2 className="text-2xl sm:text-[30px] font-bold text-[#352619]">Select Your Table</h2>
+                <span className="text-sm sm:text-base text-[#796958]">{tables.length || 12} Tables</span>
               </div>
 
               {isLoading ? (
@@ -299,7 +313,7 @@ export function TableLandingPage() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   {tables.map((t) => {
                     const isBusy = t.status !== 'Available';
                     return (
@@ -309,20 +323,21 @@ export function TableLandingPage() {
                         whileTap={{ scale: 0.97 }}
                         disabled={joiningTable === t.table_number}
                         onClick={() => handleSelectTable(t.table_number)}
-                        className="group text-left bg-white hover:border-[#D92626] border border-[#E7E5E0] rounded-2xl p-4 transition-colors flex flex-col justify-between min-h-[104px]"
+                        className="group text-left bg-[#FFFAF1]/90 backdrop-blur-sm hover:border-amber-500 border border-[#E3D1B8] rounded-[22px] px-2.5 py-3 sm:px-6 sm:py-4 transition-all flex items-center gap-2 sm:gap-4 min-h-[90px] sm:min-h-[118px] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(89,58,27,0.1)]"
                       >
-                        <div className="flex items-center justify-between w-full">
-                          <span className="font-mono font-semibold text-base text-[#1C1917] tabular-nums">
+                        <Table2 className="w-6 h-6 sm:w-10 sm:h-10 text-[#795A3A] shrink-0" strokeWidth={1.8} />
+                        <div className="min-w-0 flex-1">
+                          <span className="block font-display font-bold text-sm sm:text-[24px] text-[#352619] leading-tight whitespace-nowrap">
                             Table {String(t.table_number).padStart(2, '0')}
                           </span>
-                          <ArrowRight className="w-4 h-4 text-[#6B6661] group-hover:text-[#D92626] group-hover:translate-x-0.5 transition-transform" />
+                          <span className="block text-xs sm:text-[20px] text-[#796958] mt-1 whitespace-nowrap">{t.capacity} seats</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-[#6B6661] mt-3">
-                          <span>{t.capacity} seats</span>
-                          <span className={isBusy ? 'text-amber-700 font-medium' : 'text-[#1B4D3E] font-medium'}>
-                            {isBusy ? 'Active session' : 'Ready'}
-                          </span>
-                        </div>
+                        <span className={`shrink-0 rounded-full px-1.5 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-base font-semibold text-white ${
+                          isBusy ? 'bg-amber-700' : 'bg-green-700'
+                        }`}>
+                          {isBusy ? 'Active' : 'Ready'}
+                        </span>
+                        <ChevronRight className="w-5 h-5 text-[#796958] shrink-0 hidden sm:block group-hover:translate-x-0.5 transition-transform" />
                       </motion.button>
                     );
                   })}
@@ -414,8 +429,8 @@ export function TableLandingPage() {
         </AnimatePresence>
       </main>
 
-      <footer className="border-t border-[#E7E5E0] bg-white/80 mt-8">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#6B6661]">
+      <footer className="border-t border-[#624A39] bg-[#160E09]/80 mt-auto">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#C8B7A6]">
           <p>
             <strong className="font-semibold text-[#1C1917]">{outlet?.name || 'ApnaTea'}</strong> · Tea Shop &amp; Coffee Shop ·{' '}
             {outlet?.address || 'Ashapur Road, Chanchal, Malda Division, West Bengal'}

@@ -9,11 +9,20 @@ import { ProductMedia } from '@cafe/shared/components/ui/ProductMedia.jsx';
 import { MenuCatalogSkeleton, MenuSidebarSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { ProductDetailModal } from './ProductDetailModal.jsx';
 import { formatCurrency } from '@cafe/shared/utils/format.js';
+import bottledWaterImage from '@/src/assets/images/cafe_bottled_water_1795810097773.jpg';
+import energyDrinkImage from '@/src/assets/images/cafe_energy_drink_1795810098941.jpg';
+import chocolateShakeImage from '@/src/assets/images/cafe_chocolate_shake_1795810099119.jpg';
+
+const LEGACY_CATEGORY_IMAGES = {
+  '/src/assets/images/cafe_bottled_water_1795810097773.jpg': bottledWaterImage,
+  '/src/assets/images/cafe_energy_drink_1795810098941.jpg': energyDrinkImage,
+  '/src/assets/images/cafe_chocolate_shake_1795810099119.jpg': chocolateShakeImage,
+};
 
 function getCategoryThumb(cat, products) {
-  if (cat.image_url) return cat.image_url;
+  if (cat.image_url) return LEGACY_CATEGORY_IMAGES[cat.image_url] || cat.image_url;
   const match = products.find((p) => p.category_id === cat.id && p.image_url);
-  return match?.image_url || '';
+  return LEGACY_CATEGORY_IMAGES[match?.image_url] || match?.image_url || '';
 }
 
 function getCategoryFallbackIcon(name = '') {

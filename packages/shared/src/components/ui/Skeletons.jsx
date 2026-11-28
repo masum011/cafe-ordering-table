@@ -95,20 +95,19 @@ export function MenuCatalogSkeleton() {
 
 export function TableGridSkeleton({ count = 12 }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" aria-hidden="true">
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" aria-hidden="true">
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="bg-white border border-[#E7E5E0] rounded-2xl p-4 flex flex-col justify-between min-h-[104px]"
+          className="bg-[#FFFAF1]/90 backdrop-blur-sm border border-[#E3D1B8] rounded-[22px] px-2.5 py-3 sm:px-6 sm:py-4 flex items-center gap-2 sm:gap-4 min-h-[90px] sm:min-h-[118px]"
         >
-          <div className="flex items-center justify-between w-full">
-            <div className="h-5 w-20 rounded-md skeleton-shimmer" />
-            <div className="h-4 w-4 rounded-full skeleton-shimmer" />
+          <div className="w-6 h-6 sm:w-10 sm:h-10 rounded-md skeleton-shimmer shrink-0" />
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="h-4 sm:h-6 w-20 sm:w-28 rounded-md skeleton-shimmer" />
+            <div className="h-3 sm:h-5 w-12 sm:w-20 rounded-md skeleton-shimmer" />
           </div>
-          <div className="flex items-center justify-between mt-3">
-            <div className="h-3 w-12 rounded-md skeleton-shimmer" />
-            <div className="h-3 w-10 rounded-md skeleton-shimmer" />
-          </div>
+          <div className="w-11 sm:w-20 h-5 sm:h-8 rounded-full skeleton-shimmer-blush shrink-0" />
+          <div className="hidden sm:block w-5 h-5 rounded skeleton-shimmer shrink-0" />
         </div>
       ))}
     </div>
