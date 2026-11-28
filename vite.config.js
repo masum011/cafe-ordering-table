@@ -6,19 +6,20 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const appRoots = [
-  path.resolve(rootDir, 'apps/user'),
-  path.resolve(rootDir, 'apps/admin'),
-];
+const userRoot = path.resolve(rootDir, 'apps/user');
+const adminRoot = path.resolve(rootDir, 'apps/admin');
+const appRoots = [userRoot, adminRoot];
 const workingDir = path.resolve(process.cwd());
 const appRoot = appRoots.find((candidate) => candidate.toLowerCase() === workingDir.toLowerCase());
 const projectRoot = appRoot || rootDir;
 const appInput = appRoot ? path.resolve(appRoot, 'index.html') : null;
+const appDevPort = appRoot === userRoot ? 5173 : appRoot === adminRoot ? 5174 : undefined;
 
 export default defineConfig(() => {
   let resolvedConfig;
   return {
     root: projectRoot,
+    envDir: rootDir,
     publicDir: path.resolve(rootDir, 'public'),
     plugins: [
       react(),
@@ -60,6 +61,8 @@ export default defineConfig(() => {
       },
     },
     server: {
+      port: appDevPort,
+      strictPort: Boolean(appDevPort),
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

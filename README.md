@@ -30,6 +30,8 @@ pnpm dev
 - Customer app: `http://localhost:3000/`
 - Admin app: `http://localhost:3000/admin`
 
+To run the apps as separate Vite dev servers, start `pnpm --filter @cafe/user dev` and `pnpm --filter @cafe/admin dev` in separate terminals. They use ports `5173` and `5174`, respectively; the User app's Staff Desk link opens the Admin app.
+
 ## Build and serve
 
 ```sh

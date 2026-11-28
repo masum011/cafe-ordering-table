@@ -77,6 +77,10 @@ export function TableLandingPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isSwitching = searchParams.get('switch') === '1';
+  const staffDeskUrl =
+    import.meta.env.DEV && window.location.port === '5173'
+      ? `${window.location.protocol}//${window.location.hostname}:5174/admin`
+      : '/admin';
 
   const { showToast } = useToast();
   const {
@@ -102,7 +106,7 @@ export function TableLandingPage() {
     queryFn: api.getOutlet,
   });
 
-  const { data: tables = [], isLoading } = useQuery({
+  const { data: tables = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['tables'],
     queryFn: api.getTables,
   });
@@ -166,7 +170,7 @@ export function TableLandingPage() {
             </span>
           </div>
           <a
-            href="/admin"
+            href={staffDeskUrl}
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E7E5E0] text-xs font-medium text-[#1C1917] hover:bg-[#F3F2EE] flex items-center gap-1.5 whitespace-nowrap"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#D92626]" />
@@ -281,6 +285,19 @@ export function TableLandingPage() {
 
               {isLoading ? (
                 <TableGridSkeleton count={12} />
+              ) : isError ? (
+                <div className="bg-white border border-[#E7E5E0] rounded-2xl p-6 text-center space-y-3">
+                  <p className="text-sm text-[#B91C1C]">
+                    Unable to load tables. Check your connection and try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="min-h-[40px] px-4 rounded-xl bg-[#D92626] text-white text-xs font-semibold"
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                   {tables.map((t) => {
