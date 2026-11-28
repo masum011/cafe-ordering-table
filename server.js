@@ -29,7 +29,10 @@ if (production) {
     try {
       const isAdmin = req.path === '/admin' || req.path.startsWith('/admin/');
       const templatePath = isAdmin ? adminHtmlPath : userHtmlPath;
-      const template = fs.readFileSync(templatePath, 'utf8');
+      const entryPath = isAdmin ? '/apps/admin/src/main.jsx' : '/apps/user/src/main.jsx';
+      const template = fs
+        .readFileSync(templatePath, 'utf8')
+        .replace('src="/src/main.jsx"', `src="${entryPath}"`);
       const html = await vite.transformIndexHtml(req.originalUrl, template);
       res.status(200).type('html').send(html);
     } catch (error) {

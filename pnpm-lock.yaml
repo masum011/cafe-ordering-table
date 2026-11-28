@@ -61,9 +61,17 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
 
-  apps/admin: {}
+  apps/admin:
+    dependencies:
+      '@cafe/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
 
-  apps/user: {}
+  apps/user:
+    dependencies:
+      '@cafe/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
 
   packages/shared: {}
 

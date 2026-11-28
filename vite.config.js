@@ -6,9 +6,20 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const appRoots = [
+  path.resolve(rootDir, 'apps/user'),
+  path.resolve(rootDir, 'apps/admin'),
+];
+const workingDir = path.resolve(process.cwd());
+const appRoot = appRoots.find((candidate) => candidate.toLowerCase() === workingDir.toLowerCase());
+const projectRoot = appRoot || rootDir;
+const appInput = appRoot ? path.resolve(appRoot, 'index.html') : null;
 
 export default defineConfig(() => {
+  let resolvedConfig;
   return {
+    root: projectRoot,
+    publicDir: path.resolve(rootDir, 'public'),
     plugins: [
       react(),
       tailwindcss(),
@@ -18,11 +29,14 @@ export default defineConfig(() => {
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        configResolved(config) {
+          resolvedConfig = config;
+        },
         closeBundle(error) {
-          if (error) {
+          if (error || !resolvedConfig) {
             return;
           }
-          const distDir = path.resolve(rootDir, 'dist');
+          const distDir = path.resolve(resolvedConfig.root, resolvedConfig.build.outDir);
           const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
@@ -39,7 +53,7 @@ export default defineConfig(() => {
     },
     build: {
       rollupOptions: {
-        input: {
+        input: appInput || {
           user: path.resolve(rootDir, 'apps/user/index.html'),
           admin: path.resolve(rootDir, 'apps/admin/index.html'),
         },
