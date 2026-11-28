@@ -1,0 +1,253 @@
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Grid2x2,
+  ClipboardList,
+  Coffee,
+  Tags,
+  Layers,
+  History,
+  CreditCard,
+  Settings,
+  Menu,
+  X,
+  LogOut,
+  ExternalLink,
+} from 'lucide-react';
+import { api } from '@cafe/shared/services/api.js';
+import { useSessionStore } from '@cafe/shared/store/useSessionStore.js';
+
+const ADMIN_NAV = [
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin/tables', label: 'Tables (12)', icon: Grid2x2 },
+  { to: '/admin/orders', label: 'Live Orders', icon: ClipboardList },
+  { to: '/admin/products', label: 'Products', icon: Coffee },
+  { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/addons', label: 'Add-ons', icon: Layers },
+  { to: '/admin/history', label: 'Order History', icon: History },
+  { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
+];
+
+export function AdminLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { adminToken, adminStaff, clearAdminAuth } = useSessionStore();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!adminToken) {
+      navigate('/admin/login', { replace: true });
+      return;
+    }
+    api.verifyAdmin().catch(() => {
+      clearAdminAuth();
+      navigate('/admin/login', { replace: true });
+    });
+  }, [adminToken, navigate, clearAdminAuth]);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  const handleLogout = async () => {
+    try {
+      await api.logoutAdmin();
+    } catch {
+      // ignore
+    }
+    clearAdminAuth();
+    navigate('/admin/login', { replace: true });
+  };
+
+  if (!adminToken) return null;
+
+  const currentNav = ADMIN_NAV.find((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to))) || ADMIN_NAV[0];
+
+  return (
+    <div className="min-h-dvh bg-[#FAFAF8] text-[#1C1917] flex">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-white border-r border-[#E7E5E0] sticky top-0 h-dvh">
+        <div className="h-14 px-4 border-b border-[#E7E5E0] flex items-center gap-2.5">
+          <img
+            src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
+            alt="ApnaTea"
+            className="w-9 h-9 rounded-full object-contain shrink-0"
+          />
+          <div className="min-w-0">
+            <div className="text-sm font-bold font-display text-[#1C1917] truncate">ApnaTea</div>
+            <div className="text-[11px] text-[#6B6661] truncate">{adminStaff?.staff_name || 'Staff Desk'}</div>
+          </div>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          {ADMIN_NAV.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#1B4D3E] text-white'
+                      : 'text-[#44403C] hover:bg-[#F3F2EE] hover:text-[#1C1917]'
+                  }`
+                }
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-[#E7E5E0] space-y-1">
+          <a
+            href="/menu"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#6B6661] hover:bg-[#F3F2EE] hover:text-[#1C1917]"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Customer Menu</span>
+          </a>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#B91C1C] hover:bg-red-50"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Mobile Top Bar */}
+        <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-white/95 backdrop-blur-md border-b border-[#E7E5E0] px-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="min-w-[40px] min-h-[40px] -ml-1 flex items-center justify-center rounded-xl text-[#1C1917] hover:bg-[#F3F2EE]"
+              aria-label="Open admin menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <img
+              src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
+              alt="ApnaTea"
+              className="w-7 h-7 rounded-full object-contain shrink-0"
+            />
+            <span className="font-display font-bold text-sm truncate">{currentNav.label}</span>
+          </div>
+
+          <a
+            href="/menu"
+            className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[#E7E5E0] text-xs font-medium text-[#1C1917] inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            <span>Menu</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </header>
+
+        <main className="flex-1 p-3.5 md:p-6 max-w-7xl w-full mx-auto pb-24 lg:pb-10">
+          <Outlet />
+        </main>
+
+        {/* Mobile Bottom Bar (4 key operational destinations + Drawer trigger) */}
+        <nav
+          aria-label="Admin mobile navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E7E5E0] pb-safe"
+        >
+          <div className="grid grid-cols-4 h-14">
+            {[
+              { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+              { to: '/admin/tables', label: 'Tables', icon: Grid2x2 },
+              { to: '/admin/orders', label: 'Orders', icon: ClipboardList },
+              { to: '/admin/products', label: 'Products', icon: Coffee },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center justify-center min-h-[44px] ${
+                      isActive ? 'text-[#1B4D3E] font-semibold' : 'text-[#6B6661]'
+                    }`
+                  }
+                >
+                  <Icon className="w-5 h-5" />
+                  <span className="text-[11px] mt-0.5 leading-none">{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+
+      {/* Mobile Slide-Over Navigation Drawer */}
+      {drawerOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="fixed inset-0 bg-black/45" onClick={() => setDrawerOpen(false)} />
+          <div className="relative z-10 w-72 max-w-[82vw] bg-white h-full flex flex-col border-r border-[#E7E5E0] shadow-xl">
+            <div className="h-14 px-4 border-b border-[#E7E5E0] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <img
+                  src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
+                  alt="ApnaTea"
+                  className="w-8 h-8 rounded-full object-contain shrink-0"
+                />
+                <span className="font-display font-bold text-sm">ApnaTea</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#6B6661]"
+                aria-label="Close drawer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+              {ADMIN_NAV.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium ${
+                        isActive ? 'bg-[#1B4D3E] text-white' : 'text-[#44403C] hover:bg-[#F3F2EE]'
+                      }`
+                    }
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <div className="p-3 border-t border-[#E7E5E0]">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#B91C1C] hover:bg-red-50"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

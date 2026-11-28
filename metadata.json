@@ -1,0 +1,6 @@
+{
+  "name": "Alder & Bean — Café Ordering & Table Management",
+  "description": "Mobile-first table ordering, multi-round session tracking, and live kitchen/admin dashboard for a 12-table specialty café outlet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,40 @@
+# ApnaTea Café Ordering
+
+Single-outlet ordering for customers and café staff. The customer and admin apps are separate Vite entrypoints sharing React components, Zustand state, TanStack Query, and Supabase.
+
+## Configure Supabase
+
+1. Copy `.env.example` to `.env.local`.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the Supabase project's API settings.
+3. In the Supabase SQL Editor, run the files in order:
+   - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/migrations/002_rls_and_functions.sql`
+   - `supabase/migrations/003_seed_data.sql`
+   - `supabase/migrations/004_supabase_runtime.sql`
+   - `supabase/migrations/005_seed_catalog.sql`
+   - `supabase/migrations/006_fix_crypto_function_search_path.sql`
+4. Create each staff account in Supabase Authentication. Add its matching `profiles` row with the Auth user's UUID, email, full name, `role` (`admin` or `staff`), and `is_active = TRUE`. Public sign-up is not enabled.
+5. Restart the dev server after changing environment values.
+
+The browser app uses the publishable key with Row Level Security. Never put a database connection string or service-role key in `.env.local` or any `VITE_` variable. The direct database connection string is not needed by this app.
+
+The catalog seed adds the current 37 products. Existing SQLite order/session history is not copied automatically; keep the local database intact until a deliberate data transfer is planned.
+
+## Run locally
+
+```sh
+pnpm install
+pnpm dev
+```
+
+- Customer app: `http://localhost:3000/`
+- Admin app: `http://localhost:3000/admin`
+
+## Build and serve
+
+```sh
+pnpm build
+pnpm start
+```
+
+The build contains both app entrypoints. The included JavaScript server serves the customer app at `/` and `/table/...`, and the admin app at `/admin/...`.

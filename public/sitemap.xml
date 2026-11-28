@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://apnatea.com/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://apnatea.com/assets/aistudio/apna-tea-outlet-480w_63ada6d8.webp</image:loc>
+      <image:title>ApnaTea Tea &amp; Coffee Shop Outlet in Chanchal, Malda</image:title>
+      <image:caption>ApnaTea outlet at Ashapur Road, Chanchal, Malda Division, West Bengal</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://apnatea.com/menu</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://apnatea.com/assets/aistudio/masala-tea-480w_0d39630b.webp</image:loc>
+      <image:title>ApnaTea Masala Tea Menu</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://apnatea.com/assets/aistudio/special-chai-480w_5fd17fe0.webp</image:loc>
+      <image:title>Apna Special Chai</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://apnatea.com/assets/aistudio/adrak-chai-480w_e462fe0c.webp</image:loc>
+      <image:title>Gur Chai Special</image:title>
+    </image:image>
+  </url>
+</urlset>
