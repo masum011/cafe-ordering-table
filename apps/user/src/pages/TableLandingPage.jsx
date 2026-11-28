@@ -172,7 +172,7 @@ export function TableLandingPage() {
             <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-500 flex items-center justify-center shrink-0">
               <Coffee className="w-6 h-6 sm:w-7 sm:h-7 text-[#75451D]" strokeWidth={1.6} />
             </span>
-            <span className="font-display font-bold text-lg sm:text-2xl tracking-tight text-[#1C1917]">
+            <span className="font-display font-bold text-xl sm:text-3xl tracking-tight text-[#1C1917]">
               {outlet?.name || 'ApnaTea'}
             </span>
           </div>

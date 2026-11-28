@@ -251,15 +251,15 @@ export function MenuPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-6"
+              className="space-y-4"
             >
               {groupedSections.map(({ category, items }) => (
-                <section key={category.id} className="space-y-2.5">
-                  <h2 className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight text-[#1C1917]">
+                <section key={category.id} className="space-y-2">
+                  <h2 className="font-display text-sm sm:text-base font-extrabold uppercase tracking-tight text-[#1C1917]">
                     {category.name}
                   </h2>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                     {items.map((product) => {
                       const variants = product.variants || [];
                       return (
@@ -267,12 +267,12 @@ export function MenuPage() {
                           key={product.id}
                           whileTap={{ scale: 0.985 }}
                           onClick={() => openModal(product, variants[0]?.name || null)}
-                          className={`bg-white rounded-2xl border border-[#EAE7E1] shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-2.5 flex items-stretch gap-3 cursor-pointer transition-shadow hover:shadow-sm ${
+                          className={`bg-white rounded-2xl border border-[#EAE7E1] shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-2 flex items-stretch gap-2 cursor-pointer transition-shadow hover:shadow-sm ${
                             product.is_sold_out ? 'opacity-60' : ''
                           }`}
                         >
                         {/* Left Square Thumbnail */}
-                        <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-[#F7F6F3]">
+                        <div className="relative w-[76px] h-[76px] sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-[#F7F6F3]">
                           <ProductMedia
                             src={product.image_url}
                             name={product.name}
@@ -289,7 +289,7 @@ export function MenuPage() {
                         {/* Right Info + Variant Price Boxes + Red '+' Button */}
                         <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                           <div>
-                            <h3 className="text-[15px] font-semibold text-[#1C1917] leading-snug line-clamp-2">
+                            <h3 className="text-[13px] sm:text-sm font-semibold text-[#1C1917] leading-snug line-clamp-2">
                               {product.name}
                             </h3>
                             {product.requires_age_verification && (
@@ -297,7 +297,7 @@ export function MenuPage() {
                             )}
                           </div>
 
-                          <div className="flex items-end justify-between gap-2 mt-2">
+                          <div className="flex items-end justify-between gap-1.5 mt-1.5">
                             {/* Variant Price Chips (Soft blush box style from reference) */}
                             <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                               {variants.length > 0 ? (
@@ -311,7 +311,7 @@ export function MenuPage() {
                                         e.stopPropagation();
                                         openModal(product, v.name);
                                       }}
-                                      className="bg-[#FDF2F2] hover:bg-[#FEE2E2] rounded-lg px-2 py-1 text-left transition-colors"
+                                      className="bg-[#FDF2F2] hover:bg-[#FEE2E2] rounded-lg px-1.5 py-0.5 text-left transition-colors"
                                     >
                                       <div className="text-[9px] font-semibold uppercase tracking-wide text-[#6B6661] leading-none">
                                         {v.name}
@@ -323,7 +323,7 @@ export function MenuPage() {
                                   );
                                 })
                               ) : (
-                                <div className="bg-[#FDF2F2] rounded-lg px-2.5 py-1.5">
+                                <div className="bg-[#FDF2F2] rounded-lg px-2 py-1">
                                   <div className="font-mono text-xs sm:text-sm font-bold text-[#D92626] tabular-nums leading-none">
                                     {formatCurrency(product.price, currency)}
                                   </div>
@@ -336,7 +336,7 @@ export function MenuPage() {
                               type="button"
                               disabled={product.is_sold_out}
                               onClick={(e) => handleQuickAdd(e, product)}
-                              className="w-10 h-10 rounded-xl bg-[#D92626] hover:bg-[#B91C1C] disabled:bg-[#D6D3CD] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-xs"
+                              className="w-9 h-9 rounded-lg bg-[#D92626] hover:bg-[#B91C1C] disabled:bg-[#D6D3CD] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-xs"
                               aria-label={`Add ${product.name}`}
                             >
                               <Plus className="w-5 h-5" strokeWidth={2.5} />

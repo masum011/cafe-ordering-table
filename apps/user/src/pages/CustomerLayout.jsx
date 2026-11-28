@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { ReceiptText, ChevronRight, ShoppingBag, ArrowLeft } from 'lucide-react';
+import { ReceiptText, ChevronRight, ShoppingBag, ArrowLeft, Coffee } from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { useSessionStore } from '@cafe/shared/store/useSessionStore.js';
 import { useCartStore } from '@cafe/shared/store/useCartStore.js';
@@ -85,20 +85,19 @@ export function CustomerLayout() {
               </Link>
             )}
 
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <Link
                 to="/menu"
-                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-2xs"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-500 flex items-center justify-center shrink-0"
                 aria-label="ApnaTea Menu"
               >
-                <img
-                  src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
-                  alt="ApnaTea"
-                  className="w-full h-full object-contain"
-                />
+                <Coffee className="w-6 h-6 sm:w-7 sm:h-7 text-[#75451D]" strokeWidth={1.6} />
               </Link>
               <div className="min-w-0">
-                <Link to="/menu" className="block font-display font-bold text-[15px] leading-tight text-[#1C1917] truncate">
+                <Link
+                  to="/menu"
+                  className="block font-display font-bold text-xl sm:text-3xl tracking-tight leading-tight text-[#1C1917] truncate"
+                >
                   {outlet?.name || 'ApnaTea'}
                 </Link>
                 <Link

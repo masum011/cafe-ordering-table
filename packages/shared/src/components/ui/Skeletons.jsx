@@ -57,31 +57,31 @@ export function MenuSidebarSkeleton({ count = 6 }) {
 
 export function MenuCatalogSkeleton() {
   return (
-    <div className="space-y-6" aria-hidden="true">
+    <div className="space-y-4" aria-hidden="true">
       {[0, 1].map((sectionIdx) => (
-        <section key={sectionIdx} className="space-y-2.5">
+        <section key={sectionIdx} className="space-y-2">
           {/* Category section heading skeleton */}
-          <div className="h-6 w-36 rounded-lg skeleton-shimmer" />
+          <div className="h-5 sm:h-6 w-36 rounded-lg skeleton-shimmer" />
 
           {/* Horizontal product cards matching MenuPage 1:1 */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {Array.from({ length: sectionIdx === 0 ? 4 : 2 }).map((_, idx) => (
               <div
                 key={idx}
-                className="bg-white rounded-2xl border border-[#EAE7E1] shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-2.5 flex items-stretch gap-3"
+                className="bg-white rounded-2xl border border-[#EAE7E1] shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-2 flex items-stretch gap-2"
               >
-                <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl skeleton-shimmer" />
+                <div className="w-[76px] h-[76px] sm:w-24 sm:h-24 shrink-0 rounded-xl skeleton-shimmer" />
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                   <div className="space-y-1.5">
-                    <div className="h-4 w-3/4 rounded-md skeleton-shimmer" />
-                    <div className="h-3 w-1/2 rounded-md skeleton-shimmer" />
+                    <div className="h-3.5 w-3/4 rounded-md skeleton-shimmer" />
+                    <div className="h-2.5 w-1/2 rounded-md skeleton-shimmer" />
                   </div>
-                  <div className="flex items-end justify-between gap-2 mt-2">
+                  <div className="flex items-end justify-between gap-1.5 mt-1.5">
                     <div className="flex items-center gap-1.5">
-                      <div className="w-14 h-10 rounded-lg skeleton-shimmer-blush" />
-                      <div className="w-14 h-10 rounded-lg skeleton-shimmer-blush" />
+                      <div className="w-14 h-8 rounded-lg skeleton-shimmer-blush" />
+                      <div className="w-14 h-8 rounded-lg skeleton-shimmer-blush" />
                     </div>
-                    <div className="w-10 h-10 rounded-xl skeleton-shimmer-blush shrink-0" />
+                    <div className="w-9 h-9 rounded-lg skeleton-shimmer-blush shrink-0" />
                   </div>
                 </div>
               </div>
