@@ -99,15 +99,19 @@ export function TableGridSkeleton({ count = 12 }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="bg-[#FFFAF1]/90 backdrop-blur-sm border border-[#E3D1B8] rounded-[22px] px-2.5 py-3 sm:px-6 sm:py-4 flex items-center gap-2 sm:gap-4 min-h-[90px] sm:min-h-[118px]"
+          className="bg-transparent backdrop-blur-sm border border-[#D8C6AF] rounded-[20px] px-2.5 py-2 sm:px-5 sm:py-3 flex items-center gap-2 sm:gap-4 min-h-[76px] sm:min-h-[106px]"
         >
-          <div className="w-6 h-6 sm:w-10 sm:h-10 rounded-md skeleton-shimmer shrink-0" />
-          <div className="flex-1 min-w-0 space-y-2">
-            <div className="h-4 sm:h-6 w-20 sm:w-28 rounded-md skeleton-shimmer" />
-            <div className="h-3 sm:h-5 w-12 sm:w-20 rounded-md skeleton-shimmer" />
+          <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-md skeleton-shimmer-blush shrink-0" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-4 sm:h-6 w-20 sm:w-28 rounded-md skeleton-shimmer-blush" />
+              <div className="w-4 h-4 sm:w-5 sm:h-5 rounded skeleton-shimmer-blush shrink-0" />
+            </div>
+            <div className="flex items-center justify-between gap-2 mt-1">
+              <div className="h-3 sm:h-4 w-12 sm:w-20 rounded-md skeleton-shimmer-blush" />
+              <div className="w-11 sm:w-16 h-4 sm:h-6 rounded-full skeleton-shimmer-blush shrink-0" />
+            </div>
           </div>
-          <div className="w-11 sm:w-20 h-5 sm:h-8 rounded-full skeleton-shimmer-blush shrink-0" />
-          <div className="hidden sm:block w-5 h-5 rounded skeleton-shimmer shrink-0" />
         </div>
       ))}
     </div>

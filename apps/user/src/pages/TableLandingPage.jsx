@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Check,
   Table2,
+  ShieldCheck,
   Coffee,
   Store,
   Bike,
@@ -166,41 +167,41 @@ export function TableLandingPage() {
   return (
     <div className="customer-theme min-h-dvh flex flex-col">
       <header className="border-b border-[#E7E5E0] bg-white/80 backdrop-blur-md">
-        <div className="max-w-4xl mx-auto px-4 sm:px-10 h-[76px] sm:h-[84px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full border-2 border-amber-500 flex items-center justify-center shrink-0">
-              <Coffee className="w-7 h-7 sm:w-8 sm:h-8 text-[#75451D]" strokeWidth={1.6} />
+        <div className="max-w-4xl mx-auto px-4 sm:px-10 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-500 flex items-center justify-center shrink-0">
+              <Coffee className="w-6 h-6 sm:w-7 sm:h-7 text-[#75451D]" strokeWidth={1.6} />
             </span>
-            <span className="font-display font-bold text-[22px] sm:text-[30px] tracking-tight text-[#1C1917]">
+            <span className="font-display font-bold text-lg sm:text-2xl tracking-tight text-[#1C1917]">
               {outlet?.name || 'ApnaTea'}
             </span>
           </div>
-          <Link
-            to="/franchise"
-            className="min-h-[44px] sm:min-h-[56px] px-4 sm:px-6 py-2 rounded-full border border-[#A8937E] text-base sm:text-[20px] font-medium text-[#4A3525] hover:bg-[#F3F2EE] flex items-center gap-2 whitespace-nowrap"
+          <a
+            href="https://admin.apnatea.com/admin/login"
+            className="min-h-[36px] sm:min-h-12 px-3 sm:px-5 py-1.5 rounded-full border border-[#A8937E] text-sm sm:text-base font-medium text-[#4A3525] hover:bg-[#F3F2EE] flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
           >
-            <Store className="w-5 h-5 text-amber-700" />
-            <span>Franchise</span>
-          </Link>
+            <ShieldCheck className="w-4 h-4 sm:w-[14px] sm:h-[14px] text-amber-700" />
+            <span>Admin Login</span>
+          </a>
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-10 pt-5 pb-8 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-10 pt-5 pb-8 space-y-4 sm:space-y-5">
         <section className="relative isolate min-h-[245px] sm:min-h-[270px] flex items-center overflow-hidden">
           <div
             aria-hidden="true"
             className="absolute right-[-4%] top-1/2 -translate-y-1/2 w-[55%] sm:w-[48%] h-[82%] rounded-full bg-[radial-gradient(ellipse,rgba(224,175,112,0.34)_0%,rgba(232,202,162,0.2)_42%,transparent_74%)] blur-xl"
           />
-          <div className="relative z-10 max-w-[72%] sm:max-w-[62%] py-5">
-            <div className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-amber-700 mb-3">
+          <div className="relative z-10 max-w-[55%] sm:max-w-[62%] py-5">
+            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-amber-700 mb-2">
               <QrCode className="w-5 h-5" />
               <span>Order Preference</span>
             </div>
-            <h1 className="text-[30px] sm:text-[40px] font-bold text-[#38271B] tracking-tight leading-[1.12] text-balance">
+            <h1 className="text-2xl sm:text-[32px] font-extrabold text-[#38271B] tracking-tight leading-[1.12] text-balance">
               How would you like to order today?
             </h1>
-            <p className="flex max-w-[190px] sm:max-w-[330px] items-start gap-2 text-sm sm:text-base text-[#725D49] mt-4 font-medium leading-relaxed">
-              <MapPin className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <p className="flex max-w-[190px] sm:max-w-[330px] items-start gap-2 text-[11px] sm:text-xs text-[#725D49] mt-3 font-medium leading-relaxed">
+              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-700 shrink-0 mt-0.5" />
               <span>{outlet?.address || 'Ashapur Road, Chanchal, Malda Division, West Bengal'}</span>
             </p>
           </div>
@@ -219,7 +220,7 @@ export function TableLandingPage() {
             role="tab"
             aria-selected={selectedPref === 'at_outlet'}
             onClick={() => setSelectedPref('at_outlet')}
-            className={`text-left rounded-[22px] px-4 sm:px-6 py-4 sm:py-[18px] border-2 transition-all flex flex-col gap-3 sm:gap-3 min-h-[164px] sm:min-h-[202px] ${
+            className={`text-left rounded-[22px] px-3 sm:px-4 py-2.5 sm:py-3 border-2 transition-all flex flex-col gap-1.5 sm:gap-2 min-h-[120px] sm:min-h-[148px] ${
               selectedPref === 'at_outlet'
                 ? 'border-amber-500 bg-[#FFF0D7] shadow-[0_8px_24px_rgba(166,99,24,0.12)]'
                 : 'border-[#DFCFBA] bg-[#FFFAF1]/85 backdrop-blur-sm hover:border-amber-500'
@@ -227,21 +228,21 @@ export function TableLandingPage() {
           >
             <div className="flex items-center justify-between gap-2">
               <div
-                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex items-center justify-center ${
+                className={`w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center ${
                   selectedPref === 'at_outlet' ? 'bg-amber-500 text-[#3A210F]' : 'bg-[#F1E4D1] text-[#75451D]'
                 }`}
               >
-                <Store className="w-6 h-6 sm:w-8 sm:h-8" />
+                <Store className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </div>
               {selectedPref === 'at_outlet' && (
-                <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-500 text-[#3A210F] flex items-center justify-center">
-                  <Check className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={3} />
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-500 text-[#3A210F] flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={3} />
                 </span>
               )}
             </div>
             <div>
-              <div className="text-xl sm:text-[26px] font-bold text-[#352619]">At Outlet</div>
-              <div className="text-base sm:text-[20px] text-[#796958] leading-[1.25] mt-1">
+              <div className="text-[15px] sm:text-lg font-bold text-[#352619]">At Outlet</div>
+              <div className="text-xs sm:text-[13px] text-[#796958] leading-[1.25] mt-0.5">
                 Sit at Tables 01–12 &amp; order
               </div>
             </div>
@@ -252,7 +253,7 @@ export function TableLandingPage() {
             role="tab"
             aria-selected={selectedPref === 'local_delivery'}
             onClick={() => setSelectedPref('local_delivery')}
-            className={`text-left rounded-[22px] px-4 sm:px-6 py-4 sm:py-[18px] border-2 transition-all flex flex-col gap-3 sm:gap-3 min-h-[164px] sm:min-h-[202px] ${
+            className={`text-left rounded-[22px] px-3 sm:px-4 py-2.5 sm:py-3 border-2 transition-all flex flex-col gap-1.5 sm:gap-2 min-h-[120px] sm:min-h-[148px] ${
               selectedPref === 'local_delivery'
                 ? 'border-amber-500 bg-[#FFF0D7] shadow-[0_8px_24px_rgba(166,99,24,0.12)]'
                 : 'border-[#DFCFBA] bg-[#FFFAF1]/85 backdrop-blur-sm hover:border-amber-500'
@@ -260,21 +261,21 @@ export function TableLandingPage() {
           >
             <div className="flex items-center justify-between gap-2">
               <div
-                className={`w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-2xl flex items-center justify-center ${
+                className={`w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center ${
                   selectedPref === 'local_delivery' ? 'bg-amber-500 text-[#3A210F]' : 'bg-[#F1E4D1] text-[#75451D]'
                 }`}
               >
-                <Bike className="w-6 h-6 sm:w-8 sm:h-8" />
+                <Bike className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </div>
               {selectedPref === 'local_delivery' && (
-                <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-500 text-[#3A210F] flex items-center justify-center">
-                  <Check className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={3} />
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-500 text-[#3A210F] flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={3} />
                 </span>
               )}
             </div>
             <div>
-              <div className="text-xl sm:text-[26px] font-bold text-[#352619]">Local Delivery</div>
-              <div className="text-base sm:text-[20px] text-[#796958] leading-[1.25] mt-1">
+              <div className="text-[15px] sm:text-lg font-bold text-[#352619]">Local Delivery</div>
+              <div className="text-xs sm:text-[13px] text-[#796958] leading-[1.25] mt-0.5">
                 Delivered locally around Chanchal
               </div>
             </div>
@@ -290,11 +291,11 @@ export function TableLandingPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-4 pt-3"
+              className="space-y-4 pt-1 sm:pt-2"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl sm:text-[30px] font-bold text-[#352619]">Select Your Table</h2>
-                <span className="text-sm sm:text-base text-[#796958]">{tables.length || 12} Tables</span>
+                <h2 className="text-lg sm:text-2xl font-bold text-[#352619]">Select Your Table</h2>
+                <span className="text-xs sm:text-sm text-[#796958]">{tables.length || 12} Tables</span>
               </div>
 
               {isLoading ? (
@@ -323,21 +324,25 @@ export function TableLandingPage() {
                         whileTap={{ scale: 0.97 }}
                         disabled={joiningTable === t.table_number}
                         onClick={() => handleSelectTable(t.table_number)}
-                        className="group text-left bg-[#FFFAF1]/90 backdrop-blur-sm hover:border-amber-500 border border-[#E3D1B8] rounded-[22px] px-2.5 py-3 sm:px-6 sm:py-4 transition-all flex items-center gap-2 sm:gap-4 min-h-[90px] sm:min-h-[118px] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(89,58,27,0.1)]"
+                        className="group text-left bg-transparent backdrop-blur-sm hover:bg-[#FFF7EB]/35 hover:border-amber-500 border border-[#D8C6AF] rounded-[20px] px-2.5 py-2 sm:px-5 sm:py-3 transition-all flex items-center gap-2 sm:gap-4 min-h-[76px] sm:min-h-[106px] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(89,58,27,0.1)]"
                       >
-                        <Table2 className="w-6 h-6 sm:w-10 sm:h-10 text-[#795A3A] shrink-0" strokeWidth={1.8} />
+                        <Table2 className="w-6 h-6 sm:w-9 sm:h-9 text-[#795A3A] shrink-0" strokeWidth={1.8} />
                         <div className="min-w-0 flex-1">
-                          <span className="block font-display font-bold text-sm sm:text-[24px] text-[#352619] leading-tight whitespace-nowrap">
-                            Table {String(t.table_number).padStart(2, '0')}
-                          </span>
-                          <span className="block text-xs sm:text-[20px] text-[#796958] mt-1 whitespace-nowrap">{t.capacity} seats</span>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="block font-display font-bold text-sm sm:text-[22px] text-[#352619] leading-tight whitespace-nowrap">
+                              Table {String(t.table_number).padStart(2, '0')}
+                            </span>
+                            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#796958] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                          </div>
+                          <div className="flex items-center justify-between gap-1 mt-1">
+                            <span className="block text-xs sm:text-base text-[#796958] whitespace-nowrap">{t.capacity} seats</span>
+                            <span className={`shrink-0 rounded-full px-2 sm:px-4 py-0.5 sm:py-1.5 text-[10px] sm:text-sm font-semibold text-white ${
+                              isBusy ? 'bg-amber-700' : 'bg-green-700'
+                            }`}>
+                              {isBusy ? 'Active' : 'Ready'}
+                            </span>
+                          </div>
                         </div>
-                        <span className={`shrink-0 rounded-full px-1.5 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-base font-semibold text-white ${
-                          isBusy ? 'bg-amber-700' : 'bg-green-700'
-                        }`}>
-                          {isBusy ? 'Active' : 'Ready'}
-                        </span>
-                        <ChevronRight className="w-5 h-5 text-[#796958] shrink-0 hidden sm:block group-hover:translate-x-0.5 transition-transform" />
                       </motion.button>
                     );
                   })}
@@ -351,10 +356,10 @@ export function TableLandingPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-xl bg-white border border-[#E7E5E0] rounded-2xl p-4 sm:p-6 space-y-4"
+              className="max-w-xl bg-transparent border border-[#E7E5E0] rounded-2xl p-4 sm:p-6 space-y-4"
             >
               <div>
-                <h2 className="text-base font-bold text-[#1C1917]">Local Delivery Details</h2>
+                <h2 className="text-sm font-bold text-[#1C1917]">Local Delivery Details</h2>
                 <p className="text-xs text-[#6B6661] mt-0.5">
                   Enter where we should deliver your order locally near {outlet?.address || 'Ashapur Road, Chanchal'}.
                 </p>
