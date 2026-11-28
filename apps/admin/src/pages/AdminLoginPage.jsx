@@ -51,7 +51,7 @@ export function AdminLoginPage() {
             </div>
           </div>
           <a
-            href="/"
+            href="https://apnatea.com/"
             className="text-xs text-[#6B6661] hover:text-[#1C1917] inline-flex items-center gap-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />

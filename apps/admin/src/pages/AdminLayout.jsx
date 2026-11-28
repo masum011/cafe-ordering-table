@@ -106,7 +106,7 @@ export function AdminLayout() {
 
         <div className="p-3 border-t border-[#E7E5E0] space-y-1">
           <a
-            href="/menu"
+            href="https://apnatea.com/menu"
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#6B6661] hover:bg-[#F3F2EE] hover:text-[#1C1917]"
           >
             <ExternalLink className="w-3.5 h-3.5" />
@@ -145,7 +145,7 @@ export function AdminLayout() {
           </div>
 
           <a
-            href="/menu"
+            href="https://apnatea.com/menu"
             className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[#E7E5E0] text-xs font-medium text-[#1C1917] inline-flex items-center gap-1 whitespace-nowrap"
           >
             <span>Menu</span>

@@ -177,7 +177,7 @@ export function TableLandingPage() {
             </span>
           </div>
           <a
-            href="https://admin.apnatea.com/admin/login"
+            href="https://admin.apnatea.com/"
             className="min-h-[36px] sm:min-h-12 px-3 sm:px-5 py-1.5 rounded-full border border-[#A8937E] text-sm sm:text-base font-medium text-[#4A3525] hover:bg-[#F3F2EE] flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
           >
             <ShieldCheck className="w-4 h-4 sm:w-[14px] sm:h-[14px] text-amber-700" />
