@@ -170,7 +170,7 @@ export function TableLandingPage() {
             </span>
           </div>
           <a
-            href={staffDeskUrl}
+            href='https://adminapna.netlify.app/admin/login'
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E7E5E0] text-xs font-medium text-[#1C1917] hover:bg-[#F3F2EE] flex items-center gap-1.5 whitespace-nowrap"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#D92626]" />
