@@ -47,6 +47,6 @@ The build contains both app entrypoints. The included JavaScript server serves t
 
 ## Deploy to Vercel
 
-The root `vercel.json` rewrites client-side routes to the app, so direct visits and browser refreshes load the SPA instead of returning Vercel's 404 page. Configure each Vercel project to use the repository root.
+The root `vercel.json` rewrites client-side routes to the app, so direct visits and browser refreshes load the SPA instead of returning Vercel's 404 page. If each Vercel project uses an app folder as its Root Directory, that folder also contains its own `vercel.json` rewrite.
 
-For the customer site, set the build command to `pnpm --filter @cafe/user build` and the output directory to `apps/user/dist`. For a separate admin site, set the build command to `pnpm --filter @cafe/admin build` and the output directory to `apps/admin/dist`.
+For the customer site, set the build command to `pnpm --filter @cafe/user build` and publish `apps/user/dist` from the repository root (or `dist` when the Root Directory is `apps/user`). For a separate admin site, set the build command to `pnpm --filter @cafe/admin build` and publish `apps/admin/dist` from the repository root (or `dist` when the Root Directory is `apps/admin`).
