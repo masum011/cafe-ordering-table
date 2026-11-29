@@ -8,12 +8,16 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js --production",
-    "build": "vite build",
-    "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "node --check server.js"
+   "dev": "npm run dev -w @cafe/user",
+  "dev:user": "npm run dev -w @cafe/user",
+  "dev:admin": "npm run dev -w @cafe/admin",
+  "build": "npm run build:user && npm run build:admin",
+  "build:user": "npm run build -w @cafe/user",
+  "build:admin": "npm run build -w @cafe/admin",
+  "preview:user": "npm run preview -w @cafe/user",
+  "preview:admin": "npm run preview -w @cafe/admin",
+  "clean": "rm -rf apps/user/dist apps/admin/dist"
+
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
