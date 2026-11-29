@@ -73,15 +73,15 @@ export function AdminLayout() {
     <div className="min-h-dvh bg-[#FAFAF8] text-[#1C1917] flex">
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-white border-r border-[#E7E5E0] sticky top-0 h-dvh">
-        <div className="h-14 px-4 border-b border-[#E7E5E0] flex items-center gap-2.5">
+        <div className="h-16 px-4 border-b border-[#E7E5E0] flex items-center gap-3">
           <img
             src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
             alt="ApnaTea"
-            className="w-9 h-9 rounded-full object-contain shrink-0"
+            className="w-11 h-11 rounded-full object-contain shrink-0"
           />
           <div className="min-w-0">
-            <div className="text-sm font-bold font-display text-[#1C1917] truncate">ApnaTea</div>
-            <div className="text-[11px] text-[#6B6661] truncate">{adminStaff?.staff_name || 'Staff Desk'}</div>
+            <div className="text-base font-bold font-display text-[#1C1917] truncate">ApnaTea</div>
+            <div className="text-xs text-[#6B6661] truncate">{adminStaff?.staff_name || 'Staff Desk'}</div>
           </div>
         </div>
 
@@ -132,30 +132,30 @@ export function AdminLayout() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile Top Bar */}
-        <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-white/95 backdrop-blur-md border-b border-[#E7E5E0] px-3.5 flex items-center justify-between gap-3">
+        <header className="lg:hidden sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E7E5E0] px-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="min-w-[40px] min-h-[40px] -ml-1 flex items-center justify-center rounded-xl text-[#1C1917] hover:bg-[#F3F2EE]"
+              className="min-w-[44px] min-h-[44px] -ml-1 flex items-center justify-center rounded-xl text-[#1C1917] hover:bg-[#F3F2EE]"
               aria-label="Open admin menu"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-6 h-6" />
             </button>
             <img
               src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
               alt="ApnaTea"
-              className="w-7 h-7 rounded-full object-contain shrink-0"
+              className="w-9 h-9 rounded-full object-contain shrink-0"
             />
-            <span className="font-display font-bold text-sm truncate">{currentNav.label}</span>
+            <span className="font-display font-bold text-base truncate">{currentNav.label}</span>
           </div>
 
           <a
             href={`${USER_APP_URL}/menu`}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[#E7E5E0] text-xs font-medium text-[#1C1917] inline-flex items-center gap-1 whitespace-nowrap"
+            className="min-h-[40px] px-3 py-1 rounded-lg border border-[#E7E5E0] text-sm font-medium text-[#1C1917] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <span>Menu</span>
-            <ExternalLink className="w-3 h-3" />
+            <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </header>
 
@@ -201,14 +201,14 @@ export function AdminLayout() {
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-black/45" onClick={() => setDrawerOpen(false)} />
           <div className="relative z-10 w-72 max-w-[82vw] bg-white h-full flex flex-col border-r border-[#E7E5E0] shadow-xl">
-            <div className="h-14 px-4 border-b border-[#E7E5E0] flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <div className="h-16 px-4 border-b border-[#E7E5E0] flex items-center justify-between">
+              <div className="flex items-center gap-3">
                 <img
                   src="/assets/aistudio/apna-tea-logo_dfdb7a1b.svg"
                   alt="ApnaTea"
-                  className="w-8 h-8 rounded-full object-contain shrink-0"
+                  className="w-10 h-10 rounded-full object-contain shrink-0"
                 />
-                <span className="font-display font-bold text-sm">ApnaTea</span>
+                <span className="font-display font-bold text-base">ApnaTea</span>
               </div>
               <button
                 type="button"
