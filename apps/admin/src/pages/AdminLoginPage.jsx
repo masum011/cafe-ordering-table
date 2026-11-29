@@ -4,6 +4,7 @@ import { Lock, ArrowLeft } from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { useSessionStore } from '@cafe/shared/store/useSessionStore.js';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
+import { USER_APP_URL } from '@cafe/shared/lib/appUrls.js';
 import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 export function AdminLoginPage() {
@@ -52,7 +53,7 @@ export function AdminLoginPage() {
             </div>
           </div>
           <a
-            href="https://apnatea.com/"
+            href={`${USER_APP_URL}/`}
             className="text-xs text-[#6B6661] hover:text-[#1C1917] inline-flex items-center gap-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />

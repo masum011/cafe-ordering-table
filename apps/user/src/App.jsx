@@ -5,6 +5,7 @@ import { MotionConfig } from 'motion/react';
 import { queryClient } from '@cafe/shared/lib/queryClient.js';
 import { ToastProvider } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { useRealtimeSync } from '@cafe/shared/hooks/useRealtimeSync.js';
+import { PRODUCTION_USER_APP_URL } from '@cafe/shared/lib/appUrls.js';
 
 import { TableEntryRedirect, TableLandingPage } from './pages/TableLandingPage.jsx';
 import { CustomerLayout } from './pages/CustomerLayout.jsx';
@@ -71,8 +72,9 @@ function useRouteSeo() {
     setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', config.title);
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', config.description);
 
-    const isProdDomain = window.location.hostname === 'apnatea.com' || window.location.hostname === 'www.apnatea.com';
-    const baseOrigin = isProdDomain ? 'https://apnatea.com' : window.location.origin;
+    const productionHost = new URL(PRODUCTION_USER_APP_URL).hostname.replace(/^www\./, '');
+    const isProdDomain = window.location.hostname.replace(/^www\./, '') === productionHost;
+    const baseOrigin = isProdDomain ? PRODUCTION_USER_APP_URL : window.location.origin;
     const canonicalUrl = `${baseOrigin}${pathname}`;
 
     let canonical = document.querySelector('link[rel="canonical"]');

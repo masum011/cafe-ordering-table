@@ -32,6 +32,10 @@ pnpm dev
 
 To run the apps as separate Vite dev servers, start `pnpm --filter @cafe/user dev` and `pnpm --filter @cafe/admin dev` in separate terminals. They use ports `5173` and `5174`, respectively; the User app's Staff Desk link opens the Admin app.
 
+## App URLs
+
+App URL overrides can be set in `.env.local` using `VITE_LOCAL_USER_APP_URL`, `VITE_LOCAL_ADMIN_APP_URL`, `VITE_PRODUCTION_USER_APP_URL`, and `VITE_PRODUCTION_ADMIN_APP_URL`. These are public URLs, not secrets. `.env.local` is ignored by Git, so deployed builds use the defaults in the shared URL module unless the same variables are configured in the hosting provider.
+
 ## Build and serve
 
 ```sh

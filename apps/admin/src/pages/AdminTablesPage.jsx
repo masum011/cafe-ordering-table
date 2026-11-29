@@ -7,6 +7,7 @@ import { api } from '@cafe/shared/services/api.js';
 import { StatusBadge } from '@cafe/shared/components/ui/StatusBadge.jsx';
 import { ModalSheet } from '@cafe/shared/components/ui/ModalSheet.jsx';
 import { formatCurrency, formatDuration } from '@cafe/shared/utils/format.js';
+import { USER_APP_URL } from '@cafe/shared/lib/appUrls.js';
 
 export function AdminTablesPage() {
   const [qrModalOpen, setQrModalOpen] = useState(false);
@@ -18,7 +19,6 @@ export function AdminTablesPage() {
   });
 
   const currency = outlet?.currency_symbol || '₹';
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
     <div className="space-y-4">
@@ -113,7 +113,7 @@ export function AdminTablesPage() {
       >
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {tables.map((t) => {
-            const url = `${origin}/table/${t.table_number}`;
+            const url = `${USER_APP_URL}/table/${t.table_number}`;
             return (
               <div
                 key={t.id}
@@ -126,7 +126,7 @@ export function AdminTablesPage() {
                   <QRCodeSVG value={url} size={96} level="M" />
                 </div>
                 <a
-                  href={`/table/${t.table_number}`}
+                  href={`${USER_APP_URL}/table/${t.table_number}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[11px] font-medium text-[#1B4D3E] inline-flex items-center gap-1 hover:underline"

@@ -13,11 +13,13 @@ const userHtmlPath = path.join(rootDir, 'apps', 'user', 'index.html');
 const adminHtmlPath = path.join(rootDir, 'apps', 'admin', 'index.html');
 
 if (production) {
-  const distDir = path.join(rootDir, 'dist');
-  app.use(express.static(distDir));
-  app.get('/admin', (_req, res) => res.sendFile(path.join(distDir, 'apps', 'admin', 'index.html')));
-  app.get('/admin/*', (_req, res) => res.sendFile(path.join(distDir, 'apps', 'admin', 'index.html')));
-  app.get('*', (_req, res) => res.sendFile(path.join(distDir, 'apps', 'user', 'index.html')));
+  const userDistDir = path.join(rootDir, 'apps', 'user', 'dist');
+  const adminDistDir = path.join(rootDir, 'apps', 'admin', 'dist');
+  app.use(express.static(userDistDir));
+  app.use(express.static(adminDistDir));
+  app.get('/admin', (_req, res) => res.sendFile(path.join(adminDistDir, 'index.html')));
+  app.get('/admin/*', (_req, res) => res.sendFile(path.join(adminDistDir, 'index.html')));
+  app.get('*', (_req, res) => res.sendFile(path.join(userDistDir, 'index.html')));
 } else {
   const vite = await createViteServer({
     configFile: path.join(rootDir, 'vite.config.js'),
