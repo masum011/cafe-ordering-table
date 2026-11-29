@@ -45,8 +45,8 @@ pnpm start
 
 The build contains both app entrypoints. The included JavaScript server serves the customer app at `/` and `/table/...`, and the admin app at `/admin/...`.
 
-## Deploy the customer app to Netlify
+## Deploy to Vercel
 
-The root `netlify.toml` builds `@cafe/user`, publishes `apps/user/dist`, and rewrites client-side routes to `index.html`, so routes such as `/menu` and `/franchise` work when opened directly. Deploy from the repository root without overriding the Netlify build or publish settings.
+The root `vercel.json` rewrites client-side routes to the app, so direct visits and browser refreshes load the SPA instead of returning Vercel's 404 page. Configure each Vercel project to use the repository root.
 
-For the separate admin site, set Netlify's configuration file to `netlify.admin.toml`. It builds `@cafe/admin` and publishes `apps/admin/dist`. Forced rewrites for `/admin` and `/admin/*` serve the admin app on direct requests and refreshes.
+For the customer site, set the build command to `pnpm --filter @cafe/user build` and the output directory to `apps/user/dist`. For a separate admin site, set the build command to `pnpm --filter @cafe/admin build` and the output directory to `apps/admin/dist`.

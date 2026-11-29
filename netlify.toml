@@ -1,9 +1,0 @@
-[build]
-base = "."
-command = "pnpm --filter @cafe/user build"
-publish = "apps/user/dist"
-
-[[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
