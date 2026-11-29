@@ -8,6 +8,7 @@ import { ModalSheet } from '@cafe/shared/components/ui/ModalSheet.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { ALL_ORDER_STATUSES, formatCurrency, formatTime } from '@cafe/shared/utils/format.js';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 const NEXT_STAGE = {
   Pending: 'Confirmed',
@@ -258,6 +259,8 @@ export function AdminOrdersPage() {
                     <select
                       value={ord.status}
                       onChange={(e) => statusMut.mutate({ orderId: ord.id, status: e.target.value })}
+                      disabled={statusMut.isPending}
+                      aria-busy={statusMut.isPending && statusMut.variables?.orderId === ord.id}
                       className="h-9 px-2 rounded-lg border border-[#E7E5E0] bg-[#FAFAF8] text-xs font-medium"
                       aria-label="Set order status"
                     >
@@ -265,15 +268,19 @@ export function AdminOrdersPage() {
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>
+                    {statusMut.isPending && statusMut.variables?.orderId === ord.id && <LoadingSpinner className="w-3.5 h-3.5" />}
 
                     {nextStatus && (
                       <button
                         type="button"
                         disabled={statusMut.isPending}
                         onClick={() => statusMut.mutate({ orderId: ord.id, status: nextStatus })}
-                        className="min-h-[36px] px-3 rounded-lg bg-[#1B4D3E] hover:bg-[#143A2E] text-white text-xs font-semibold whitespace-nowrap"
+                        aria-busy={statusMut.isPending && statusMut.variables?.orderId === ord.id}
+                        className="min-h-[36px] px-3 rounded-lg bg-[#1B4D3E] hover:bg-[#143A2E] text-white text-xs font-semibold whitespace-nowrap disabled:opacity-60 inline-flex items-center gap-1.5"
                       >
-                        Mark {nextStatus}
+                        {statusMut.isPending && statusMut.variables?.orderId === ord.id ? (
+                          <><LoadingSpinner className="w-3.5 h-3.5" /> Updating...</>
+                        ) : `Mark ${nextStatus}`}
                       </button>
                     )}
                   </div>
@@ -345,9 +352,12 @@ export function AdminOrdersPage() {
             <button
               type="submit"
               disabled={payMut.isPending}
+              aria-busy={payMut.isPending}
               className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold"
             >
-              {payMut.isPending ? 'Saving...' : 'Record Payment'}
+              {payMut.isPending
+                ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Saving...</span>
+                : 'Record Payment'}
             </button>
           </form>
         )}

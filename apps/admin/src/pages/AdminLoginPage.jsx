@@ -4,6 +4,7 @@ import { Lock, ArrowLeft } from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { useSessionStore } from '@cafe/shared/store/useSessionStore.js';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
@@ -100,9 +101,10 @@ export function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
+            aria-busy={loading}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] hover:bg-[#143A2E] text-white text-sm font-semibold transition-colors disabled:opacity-60"
           >
-            {loading ? 'Signing in...' : 'Sign In to Dashboard'}
+            {loading ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Signing in...</span> : 'Sign In to Dashboard'}
           </button>
         </form>
 

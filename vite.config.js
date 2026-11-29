@@ -40,8 +40,14 @@ export default defineConfig(() => {
           const distDir = path.resolve(resolvedConfig.root, resolvedConfig.build.outDir);
           const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
+          const adminRedirects = path.resolve(adminRoot, 'public/_redirects');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+          }
+          const configuredRoot = path.resolve(resolvedConfig.root).replace(/\\/g, '/').toLowerCase();
+          const configuredAdminRoot = path.resolve(adminRoot).replace(/\\/g, '/').toLowerCase();
+          if (configuredRoot === configuredAdminRoot && fs.existsSync(adminRedirects)) {
+            fs.copyFileSync(adminRedirects, path.resolve(distDir, '_redirects'));
           }
         },
       },

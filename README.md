@@ -45,4 +45,4 @@ The build contains both app entrypoints. The included JavaScript server serves t
 
 The root `netlify.toml` builds `@cafe/user`, publishes `apps/user/dist`, and rewrites client-side routes to `index.html`, so routes such as `/menu` and `/franchise` work when opened directly. Deploy from the repository root without overriding the Netlify build or publish settings.
 
-For the separate admin site, set Netlify's configuration file to `netlify.admin.toml`. It builds `@cafe/admin` and publishes `apps/admin/dist`. The build also includes `public/_redirects`, which rewrites direct requests and refreshes on routes such as `/admin/login` to the admin app.
+For the separate admin site, set Netlify's configuration file to `netlify.admin.toml`. It builds `@cafe/admin` and publishes `apps/admin/dist`. Forced rewrites for `/admin` and `/admin/*` serve the admin app on direct requests and refreshes.

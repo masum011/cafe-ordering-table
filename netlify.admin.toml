@@ -4,6 +4,18 @@ command = "pnpm --filter @cafe/admin build"
 publish = "apps/admin/dist"
 
 [[redirects]]
+from = "/admin"
+to = "/index.html"
+status = 200
+force = true
+
+[[redirects]]
+from = "/admin/*"
+to = "/index.html"
+status = 200
+force = true
+
+[[redirects]]
 from = "/*"
 to = "/index.html"
 status = 200

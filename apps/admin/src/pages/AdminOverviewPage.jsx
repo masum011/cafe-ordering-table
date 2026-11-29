@@ -8,6 +8,7 @@ import { StatusBadge } from '@cafe/shared/components/ui/StatusBadge.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { formatCurrency, formatTime } from '@cafe/shared/utils/format.js';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 export function AdminOverviewPage() {
   const queryClient = useQueryClient();
@@ -117,10 +118,14 @@ export function AdminOverviewPage() {
                     </span>
                     <button
                       type="button"
+                      disabled={statusMut.isPending}
+                      aria-busy={statusMut.isPending && statusMut.variables?.orderId === ord.id}
                       onClick={() => statusMut.mutate({ orderId: ord.id, status: 'Confirmed' })}
-                      className="min-h-[36px] px-3 rounded-lg bg-[#1B4D3E] text-white text-xs font-semibold hover:bg-[#143A2E]"
+                      className="min-h-[36px] px-3 rounded-lg bg-[#1B4D3E] text-white text-xs font-semibold hover:bg-[#143A2E] disabled:opacity-60 inline-flex items-center gap-1.5"
                     >
-                      Confirm
+                      {statusMut.isPending && statusMut.variables?.orderId === ord.id ? (
+                        <><LoadingSpinner className="w-3.5 h-3.5" /> Confirming...</>
+                      ) : 'Confirm'}
                     </button>
                   </div>
                 </div>

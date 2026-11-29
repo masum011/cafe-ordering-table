@@ -6,6 +6,7 @@ import { ModalSheet } from '@cafe/shared/components/ui/ModalSheet.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { formatCurrency } from '@cafe/shared/utils/format.js';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 export function AdminAddonsPage() {
   const queryClient = useQueryClient();
@@ -56,6 +57,7 @@ export function AdminAddonsPage() {
       invalidate();
       showToast('Add-on group deleted');
     },
+    onError: (err) => showToast(err.message, 'error'),
   });
 
   const saveAddonMut = useMutation({
@@ -74,6 +76,7 @@ export function AdminAddonsPage() {
       invalidate();
       showToast('Add-on removed');
     },
+    onError: (err) => showToast(err.message, 'error'),
   });
 
   const currency = outlet?.currency_symbol || '₹';
@@ -133,11 +136,15 @@ export function AdminAddonsPage() {
                   </button>
                   <button
                     type="button"
+                    disabled={deleteGroupMut.isPending}
                     onClick={() => deleteGroupMut.mutate(g.id)}
-                    className="p-2 rounded-lg text-[#6B6661] hover:text-[#B91C1C] hover:bg-red-50"
+                    aria-busy={deleteGroupMut.isPending && deleteGroupMut.variables === g.id}
+                    className="p-2 rounded-lg text-[#6B6661] hover:text-[#B91C1C] hover:bg-red-50 disabled:opacity-60"
                     aria-label="Delete group"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    {deleteGroupMut.isPending && deleteGroupMut.variables === g.id
+                      ? <LoadingSpinner className="w-3.5 h-3.5" />
+                      : <Trash2 className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
@@ -156,10 +163,14 @@ export function AdminAddonsPage() {
                       </span>
                       <button
                         type="button"
+                        disabled={saveAddonMut.isPending}
                         onClick={() => saveAddonMut.mutate({ id: ad.id, is_available: !ad.is_available })}
-                        className="text-[11px] px-2 py-0.5 rounded border border-[#E7E5E0]"
+                        aria-busy={saveAddonMut.isPending && saveAddonMut.variables?.id === ad.id}
+                        className="text-[11px] px-2 py-0.5 rounded border border-[#E7E5E0] disabled:opacity-60"
                       >
-                        {ad.is_available ? 'On' : 'Off'}
+                        {saveAddonMut.isPending && saveAddonMut.variables?.id === ad.id
+                          ? <span className="inline-flex items-center gap-1"><LoadingSpinner className="w-3 h-3" /> Saving...</span>
+                          : ad.is_available ? 'On' : 'Off'}
                       </button>
                       <button
                         type="button"
@@ -180,11 +191,15 @@ export function AdminAddonsPage() {
                       </button>
                       <button
                         type="button"
+                        disabled={deleteAddonMut.isPending}
                         onClick={() => deleteAddonMut.mutate(ad.id)}
-                        className="p-1 text-[#6B6661] hover:text-[#B91C1C]"
+                        aria-busy={deleteAddonMut.isPending && deleteAddonMut.variables === ad.id}
+                        className="p-1 text-[#6B6661] hover:text-[#B91C1C] disabled:opacity-60"
                         aria-label="Delete add-on"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {deleteAddonMut.isPending && deleteAddonMut.variables === ad.id
+                          ? <LoadingSpinner className="w-3.5 h-3.5" />
+                          : <Trash2 className="w-3.5 h-3.5" />}
                       </button>
                     </div>
                   </div>
@@ -216,10 +231,13 @@ export function AdminAddonsPage() {
           <button
             type="button"
             disabled={!groupForm.name.trim() || saveGroupMut.isPending}
+            aria-busy={saveGroupMut.isPending}
             onClick={() => saveGroupMut.mutate(groupForm)}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold"
           >
-            Save Group
+            {saveGroupMut.isPending
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Saving...</span>
+              : 'Save Group'}
           </button>
         }
       >
@@ -277,10 +295,13 @@ export function AdminAddonsPage() {
           <button
             type="button"
             disabled={!addonForm.name.trim() || saveAddonMut.isPending}
+            aria-busy={saveAddonMut.isPending}
             onClick={() => saveAddonMut.mutate({ ...addonForm, price: Number(addonForm.price || 0) })}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold"
           >
-            Save Add-on
+            {saveAddonMut.isPending
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Saving...</span>
+              : 'Save Add-on'}
           </button>
         }
       >

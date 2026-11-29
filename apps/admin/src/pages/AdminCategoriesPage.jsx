@@ -6,6 +6,7 @@ import { ModalSheet } from '@cafe/shared/components/ui/ModalSheet.jsx';
 import { ConfirmDialog } from '@cafe/shared/components/ui/ConfirmDialog.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 export function AdminCategoriesPage() {
   const queryClient = useQueryClient();
@@ -91,28 +92,40 @@ export function AdminCategoriesPage() {
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
+                  disabled={saveMut.isPending}
                   onClick={() => moveOrder(cat, -1)}
-                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#E7E5E0] flex items-center justify-center hover:bg-[#F3F2EE]"
+                  aria-busy={saveMut.isPending && saveMut.variables?.id === cat.id && 'display_order' in saveMut.variables}
+                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#E7E5E0] flex items-center justify-center hover:bg-[#F3F2EE] disabled:opacity-60"
                   aria-label="Move order up"
                 >
-                  <ArrowUp className="w-3.5 h-3.5" />
+                  {saveMut.isPending && saveMut.variables?.id === cat.id && 'display_order' in saveMut.variables
+                    ? <LoadingSpinner className="w-3.5 h-3.5" />
+                    : <ArrowUp className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   type="button"
+                  disabled={saveMut.isPending}
                   onClick={() => moveOrder(cat, 1)}
-                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#E7E5E0] flex items-center justify-center hover:bg-[#F3F2EE]"
+                  aria-busy={saveMut.isPending && saveMut.variables?.id === cat.id && 'display_order' in saveMut.variables}
+                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#E7E5E0] flex items-center justify-center hover:bg-[#F3F2EE] disabled:opacity-60"
                   aria-label="Move order down"
                 >
-                  <ArrowDown className="w-3.5 h-3.5" />
+                  {saveMut.isPending && saveMut.variables?.id === cat.id && 'display_order' in saveMut.variables
+                    ? <LoadingSpinner className="w-3.5 h-3.5" />
+                    : <ArrowDown className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   type="button"
+                  disabled={saveMut.isPending}
                   onClick={() => saveMut.mutate({ id: cat.id, is_active: !cat.is_active })}
-                  className={`min-h-[36px] px-2.5 rounded-lg text-xs font-medium border ${
+                  aria-busy={saveMut.isPending && saveMut.variables?.id === cat.id && 'is_active' in saveMut.variables}
+                  className={`min-h-[36px] px-2.5 rounded-lg text-xs font-medium border disabled:opacity-60 ${
                     cat.is_active ? 'border-[#1B4D3E]/30 text-[#1B4D3E] bg-[#1B4D3E]/5' : 'border-[#E7E5E0] text-[#6B6661]'
                   }`}
                 >
-                  {cat.is_active ? 'Active' : 'Hidden'}
+                  {saveMut.isPending && saveMut.variables?.id === cat.id && 'is_active' in saveMut.variables
+                    ? <span className="inline-flex items-center gap-1"><LoadingSpinner className="w-3 h-3" /> Saving...</span>
+                    : cat.is_active ? 'Active' : 'Hidden'}
                 </button>
                 <button
                   type="button"
@@ -152,10 +165,13 @@ export function AdminCategoriesPage() {
           <button
             type="button"
             disabled={!form.name.trim() || saveMut.isPending}
+            aria-busy={saveMut.isPending}
             onClick={() => saveMut.mutate(form)}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold disabled:opacity-50"
           >
-            {saveMut.isPending ? 'Saving...' : 'Save Category'}
+            {saveMut.isPending
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Saving...</span>
+              : 'Save Category'}
           </button>
         }
       >

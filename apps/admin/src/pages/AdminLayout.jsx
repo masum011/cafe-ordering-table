@@ -35,6 +35,7 @@ export function AdminLayout() {
   const location = useLocation();
   const { adminToken, adminStaff, clearAdminAuth } = useSessionStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [logoutLoading, setLogoutLoading] = useState(false);
 
   useEffect(() => {
     if (!adminToken) {
@@ -52,6 +53,8 @@ export function AdminLayout() {
   }, [location.pathname]);
 
   const handleLogout = async () => {
+    if (logoutLoading) return;
+    setLogoutLoading(true);
     try {
       await api.logoutAdmin();
     } catch {
@@ -115,10 +118,12 @@ export function AdminLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#B91C1C] hover:bg-red-50"
+            disabled={logoutLoading}
+            aria-busy={logoutLoading}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#B91C1C] hover:bg-red-50 disabled:opacity-60"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            {logoutLoading ? <span className="w-3.5 h-3.5 rounded-full border-2 border-current border-r-transparent animate-spin" /> : <LogOut className="w-3.5 h-3.5" />}
+            <span>{logoutLoading ? 'Signing out...' : 'Sign Out'}</span>
           </button>
         </div>
       </aside>
@@ -239,10 +244,12 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#B91C1C] hover:bg-red-50"
+                disabled={logoutLoading}
+                aria-busy={logoutLoading}
+                className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#B91C1C] hover:bg-red-50 disabled:opacity-60"
               >
-                <LogOut className="w-4 h-4" />
-                <span>Sign Out</span>
+                {logoutLoading ? <span className="w-4 h-4 rounded-full border-2 border-current border-r-transparent animate-spin" /> : <LogOut className="w-4 h-4" />}
+                <span>{logoutLoading ? 'Signing out...' : 'Sign Out'}</span>
               </button>
             </div>
           </div>

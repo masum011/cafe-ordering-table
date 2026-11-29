@@ -19,6 +19,7 @@ import { ConfirmDialog } from '@cafe/shared/components/ui/ConfirmDialog.jsx';
 import { PrintableReceipt } from '@cafe/shared/components/ui/PrintableReceipt.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 import {
   ALL_ORDER_STATUSES,
   TABLE_STATUS_LIST,
@@ -211,6 +212,8 @@ export function AdminTableDetailPage() {
           <select
             value={table?.status || 'Available'}
             onChange={(e) => tableStatusMut.mutate(e.target.value)}
+            disabled={tableStatusMut.isPending}
+            aria-busy={tableStatusMut.isPending}
             aria-label="Change table status"
             className="h-10 px-3 rounded-xl border border-[#E7E5E0] bg-white text-xs font-medium text-[#1C1917]"
           >
@@ -218,6 +221,7 @@ export function AdminTableDetailPage() {
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
+          {tableStatusMut.isPending && <LoadingSpinner />}
 
           <button
             type="button"
@@ -270,19 +274,26 @@ export function AdminTableDetailPage() {
                     <select
                       value={ord.status}
                       onChange={(e) => orderStatusMut.mutate({ orderId: ord.id, status: e.target.value })}
+                      disabled={orderStatusMut.isPending}
+                      aria-busy={orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id}
                       className="h-9 px-2.5 rounded-lg border border-[#E7E5E0] bg-[#FAFAF8] text-xs font-semibold text-[#1C1917]"
                     >
                       {ALL_ORDER_STATUSES.map((st) => (
                         <option key={st} value={st}>{st}</option>
                       ))}
                     </select>
+                    {orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id && <LoadingSpinner className="w-3.5 h-3.5" />}
                     {ord.status !== 'Served' && ord.status !== 'Cancelled' && (
                       <button
                         type="button"
+                        disabled={orderStatusMut.isPending}
                         onClick={() => orderStatusMut.mutate({ orderId: ord.id, status: 'Served' })}
-                        className="min-h-[36px] px-2.5 rounded-lg bg-[#1B4D3E]/10 text-[#1B4D3E] text-xs font-semibold hover:bg-[#1B4D3E] hover:text-white transition-colors whitespace-nowrap"
+                        aria-busy={orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id}
+                        className="min-h-[36px] px-2.5 rounded-lg bg-[#1B4D3E]/10 text-[#1B4D3E] text-xs font-semibold hover:bg-[#1B4D3E] hover:text-white transition-colors whitespace-nowrap disabled:opacity-60 inline-flex items-center gap-1.5"
                       >
-                        Mark Served
+                        {orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id
+                          ? <><LoadingSpinner className="w-3.5 h-3.5" /> Updating...</>
+                          : 'Mark Served'}
                       </button>
                     )}
                   </div>
@@ -311,22 +322,30 @@ export function AdminTableDetailPage() {
                         <div className="flex items-center border border-[#E7E5E0] rounded-lg bg-[#FAFAF8] h-8">
                           <button
                             type="button"
+                            disabled={updateItemMut.isPending || removeItemMut.isPending}
                             onClick={() => updateItemMut.mutate({ itemId: item.id, payload: { quantity: item.quantity - 1 } })}
-                            className="w-8 h-8 flex items-center justify-center hover:bg-white rounded-l-lg"
+                            aria-busy={updateItemMut.isPending && updateItemMut.variables?.itemId === item.id && updateItemMut.variables.payload.quantity === item.quantity - 1}
+                            className="w-8 h-8 flex items-center justify-center hover:bg-white rounded-l-lg disabled:opacity-50"
                             aria-label="Decrease item quantity"
                           >
-                            <Minus className="w-3 h-3" />
+                            {updateItemMut.isPending && updateItemMut.variables?.itemId === item.id && updateItemMut.variables.payload.quantity === item.quantity - 1
+                              ? <LoadingSpinner className="w-3 h-3" />
+                              : <Minus className="w-3 h-3" />}
                           </button>
                           <span className="w-7 text-center font-mono text-xs font-semibold tabular-nums">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
+                            disabled={updateItemMut.isPending || removeItemMut.isPending}
                             onClick={() => updateItemMut.mutate({ itemId: item.id, payload: { quantity: item.quantity + 1 } })}
-                            className="w-8 h-8 flex items-center justify-center hover:bg-white rounded-r-lg"
+                            aria-busy={updateItemMut.isPending && updateItemMut.variables?.itemId === item.id && updateItemMut.variables.payload.quantity === item.quantity + 1}
+                            className="w-8 h-8 flex items-center justify-center hover:bg-white rounded-r-lg disabled:opacity-50"
                             aria-label="Increase item quantity"
                           >
-                            <Plus className="w-3 h-3" />
+                            {updateItemMut.isPending && updateItemMut.variables?.itemId === item.id && updateItemMut.variables.payload.quantity === item.quantity + 1
+                              ? <LoadingSpinner className="w-3 h-3" />
+                              : <Plus className="w-3 h-3" />}
                           </button>
                         </div>
 
@@ -348,11 +367,15 @@ export function AdminTableDetailPage() {
 
                         <button
                           type="button"
+                          disabled={removeItemMut.isPending || updateItemMut.isPending}
                           onClick={() => removeItemMut.mutate(item.id)}
-                          className="p-1.5 text-[#6B6661] hover:text-[#B91C1C] rounded-lg"
+                          aria-busy={removeItemMut.isPending && removeItemMut.variables === item.id}
+                          className="p-1.5 text-[#6B6661] hover:text-[#B91C1C] rounded-lg disabled:opacity-50"
                           aria-label="Remove item"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {removeItemMut.isPending && removeItemMut.variables === item.id
+                            ? <LoadingSpinner className="w-3.5 h-3.5" />
+                            : <Trash2 className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     </div>
@@ -473,7 +496,9 @@ export function AdminTableDetailPage() {
             onClick={() => addProductMut.mutate()}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold disabled:opacity-50"
           >
-            {addProductMut.isPending ? 'Adding...' : 'Add to Table Order'}
+            {addProductMut.isPending
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Adding...</span>
+              : 'Add to Table Order'}
           </button>
         }
       >
@@ -547,15 +572,19 @@ export function AdminTableDetailPage() {
         footer={
           <button
             type="button"
+            disabled={updateItemMut.isPending}
+            aria-busy={updateItemMut.isPending && 'special_instructions' in (updateItemMut.variables?.payload || {})}
             onClick={() =>
               updateItemMut.mutate({
                 itemId: editInstrItem.id,
                 payload: { special_instructions: editInstrText },
               })
             }
-            className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold"
+            className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold disabled:opacity-60"
           >
-            Save Note
+            {updateItemMut.isPending && 'special_instructions' in (updateItemMut.variables?.payload || {})
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Saving...</span>
+              : 'Save Note'}
           </button>
         }
       >
@@ -578,10 +607,13 @@ export function AdminTableDetailPage() {
           <button
             type="button"
             disabled={recordPaymentMut.isPending || !Number(payAmount)}
+            aria-busy={recordPaymentMut.isPending}
             onClick={() => recordPaymentMut.mutate(session.id)}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold disabled:opacity-50"
           >
-            {recordPaymentMut.isPending ? 'Recording...' : `Save Payment (${formatCurrency(payAmount || 0, currency)})`}
+            {recordPaymentMut.isPending
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Recording...</span>
+              : `Save Payment (${formatCurrency(payAmount || 0, currency)})`}
           </button>
         }
       >

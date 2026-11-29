@@ -8,6 +8,7 @@ import { ProductMedia } from '@cafe/shared/components/ui/ProductMedia.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { formatCurrency } from '@cafe/shared/utils/format.js';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 const EMPTY_FORM = {
   id: null,
@@ -203,14 +204,18 @@ export function AdminProductsPage() {
                 <div className="flex items-center justify-between gap-2 mt-3">
                   <button
                     type="button"
+                    disabled={toggleSoldOutMut.isPending}
                     onClick={() => toggleSoldOutMut.mutate({ id: p.id, is_sold_out: !p.is_sold_out })}
-                    className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                    aria-busy={toggleSoldOutMut.isPending && toggleSoldOutMut.variables?.id === p.id}
+                    className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors disabled:opacity-60 ${
                       p.is_sold_out
                         ? 'bg-red-50 border-red-200 text-[#B91C1C]'
                         : 'bg-emerald-50 border-emerald-200 text-emerald-800'
                     }`}
                   >
-                    {p.is_sold_out ? 'Sold Out' : 'In Stock'}
+                    {toggleSoldOutMut.isPending && toggleSoldOutMut.variables?.id === p.id
+                      ? <span className="inline-flex items-center gap-1"><LoadingSpinner className="w-3 h-3" /> Saving...</span>
+                      : p.is_sold_out ? 'Sold Out' : 'In Stock'}
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -248,6 +253,7 @@ export function AdminProductsPage() {
           <button
             type="button"
             disabled={saveMut.isPending || !form.name.trim() || !form.category_id}
+            aria-busy={saveMut.isPending}
             onClick={() =>
               saveMut.mutate({
                 ...form,
@@ -257,7 +263,9 @@ export function AdminProductsPage() {
             }
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold disabled:opacity-50"
           >
-            {saveMut.isPending ? 'Saving...' : 'Save Product'}
+            {saveMut.isPending
+              ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Saving...</span>
+              : 'Save Product'}
           </button>
         }
       >
@@ -330,10 +338,10 @@ export function AdminProductsPage() {
                 placeholder="Image URL or upload file..."
                 className="flex-1 h-10 px-3 rounded-xl border border-[#E7E5E0] text-xs"
               />
-              <label className="min-h-[40px] px-3 rounded-xl border border-[#E7E5E0] bg-[#FAFAF8] hover:bg-[#F3F2EE] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-                <Upload className="w-3.5 h-3.5" />
+              <label className={`min-h-[40px] px-3 rounded-xl border border-[#E7E5E0] bg-[#FAFAF8] hover:bg-[#F3F2EE] text-xs font-medium inline-flex items-center gap-1.5 shrink-0 ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}>
+                {uploading ? <LoadingSpinner className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
                 <span>{uploading ? 'Uploading...' : 'Upload'}</span>
-                <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+                <input type="file" accept="image/*" onChange={handleFileUpload} disabled={uploading} className="hidden" />
               </label>
             </div>
           </div>

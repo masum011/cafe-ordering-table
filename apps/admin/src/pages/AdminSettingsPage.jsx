@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
+import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 export function AdminSettingsPage() {
   const queryClient = useQueryClient();
@@ -135,9 +136,10 @@ export function AdminSettingsPage() {
         <button
           type="submit"
           disabled={saveMut.isPending}
+          aria-busy={saveMut.isPending}
           className="min-h-[44px] px-5 rounded-xl bg-[#1B4D3E] hover:bg-[#143A2E] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
+          {saveMut.isPending ? <LoadingSpinner /> : <Save className="w-4 h-4" />}
           <span>{saveMut.isPending ? 'Saving...' : 'Save Settings'}</span>
         </button>
       </form>

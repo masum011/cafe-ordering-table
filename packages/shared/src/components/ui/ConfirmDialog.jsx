@@ -42,7 +42,12 @@ export function ConfirmDialog({
               : 'bg-[#1B4D3E] hover:bg-[#143A2E]'
           }`}
         >
-          {loading ? 'Processing...' : confirmLabel}
+          {loading ? (
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="inline-block w-4 h-4 rounded-full border-2 border-current border-r-transparent animate-spin" />
+              Processing...
+            </span>
+          ) : confirmLabel}
         </button>
       </div>
     </ModalSheet>
