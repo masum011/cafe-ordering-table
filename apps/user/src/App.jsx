@@ -6,6 +6,7 @@ import { queryClient } from '@cafe/shared/lib/queryClient.js';
 import { ToastProvider } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { useRealtimeSync } from '@cafe/shared/hooks/useRealtimeSync.js';
 import { PRODUCTION_USER_APP_URL } from '@cafe/shared/lib/appUrls.js';
+import { blockRefreshShortcuts } from '@cafe/shared/lib/blockRefreshShortcuts.js';
 
 import { TableEntryRedirect, TableLandingPage } from './pages/TableLandingPage.jsx';
 import { CustomerLayout } from './pages/CustomerLayout.jsx';
@@ -111,6 +112,7 @@ function UserRoutes() {
 
 export default function App() {
   useEffect(() => {
+    const unblockRefreshShortcuts = blockRefreshShortcuts();
     const handleVibrate = () => {
       if ('vibrate' in navigator) {
         navigator.vibrate(50);
@@ -118,7 +120,10 @@ export default function App() {
     };
 
     document.addEventListener('click', handleVibrate, true);
-    return () => document.removeEventListener('click', handleVibrate, true);
+    return () => {
+      unblockRefreshShortcuts();
+      document.removeEventListener('click', handleVibrate, true);
+    };
   }, []);
 
   return (

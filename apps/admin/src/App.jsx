@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@cafe/shared/lib/queryClient.js';
 import { ToastProvider } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { useRealtimeSync } from '@cafe/shared/hooks/useRealtimeSync.js';
+import { blockRefreshShortcuts } from '@cafe/shared/lib/blockRefreshShortcuts.js';
 
 import { AdminLoginPage } from './pages/AdminLoginPage.jsx';
 import { AdminLayout } from './pages/AdminLayout.jsx';
@@ -42,6 +43,8 @@ function AdminRoutes() {
 }
 
 export default function App() {
+  useEffect(() => blockRefreshShortcuts(), []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
