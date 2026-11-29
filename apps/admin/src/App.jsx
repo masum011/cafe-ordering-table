@@ -18,6 +18,7 @@ import { AdminAddonsPage } from './pages/AdminAddonsPage.jsx';
 import { AdminHistoryPage } from './pages/AdminHistoryPage.jsx';
 import { AdminPaymentsPage } from './pages/AdminPaymentsPage.jsx';
 import { AdminSettingsPage } from './pages/AdminSettingsPage.jsx';
+import { AdminInstallPrompt } from './components/AdminInstallPrompt.jsx';
 
 function AdminRoutes() {
   useRealtimeSync();
@@ -51,6 +52,7 @@ export default function App() {
         <BrowserRouter>
           <AdminRoutes />
         </BrowserRouter>
+        <AdminInstallPrompt />
       </ToastProvider>
     </QueryClientProvider>
   );
