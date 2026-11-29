@@ -108,6 +108,17 @@ function UserRoutes() {
 }
 
 export default function App() {
+  useEffect(() => {
+    const handleVibrate = () => {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(50);
+      }
+    };
+
+    document.addEventListener('click', handleVibrate, true);
+    return () => document.removeEventListener('click', handleVibrate, true);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>

@@ -95,22 +95,22 @@ export function MenuCatalogSkeleton() {
 
 export function TableGridSkeleton({ count = 12 }) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" aria-hidden="true">
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4" aria-hidden="true">
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="bg-transparent backdrop-blur-sm border border-[#D8C6AF] rounded-[20px] px-2.5 py-2 sm:px-5 sm:py-3 flex items-center gap-2 sm:gap-4 min-h-[76px] sm:min-h-[106px]"
+          className="relative rounded-[18px] border border-[#D8C6AF] bg-[#FFFDF8] px-2 py-2.5 sm:px-3 sm:py-3 flex items-center justify-between gap-1 sm:gap-2 min-h-[96px] sm:min-h-[112px]"
         >
-          <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-md skeleton-shimmer-blush shrink-0" />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="h-4 sm:h-6 w-20 sm:w-28 rounded-md skeleton-shimmer-blush" />
-              <div className="w-4 h-4 sm:w-5 sm:h-5 rounded skeleton-shimmer-blush shrink-0" />
-            </div>
-            <div className="flex items-center justify-between gap-2 mt-1">
-              <div className="h-3 sm:h-4 w-12 sm:w-20 rounded-md skeleton-shimmer-blush" />
-              <div className="w-11 sm:w-16 h-4 sm:h-6 rounded-full skeleton-shimmer-blush shrink-0" />
-            </div>
+          <div className="relative w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] shrink-0">
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 w-5 h-2.5 sm:w-7 sm:h-3 rounded-md skeleton-shimmer-blush" />
+            <div className="absolute left-1/2 bottom-0 -translate-x-1/2 w-5 h-2.5 sm:w-7 sm:h-3 rounded-md skeleton-shimmer-blush" />
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2.5 h-6 sm:w-3 sm:h-7 rounded-md skeleton-shimmer-blush" />
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-6 sm:w-3 sm:h-7 rounded-md skeleton-shimmer-blush" />
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[48px] h-[48px] sm:w-[58px] sm:h-[58px] rounded-full skeleton-shimmer-blush border-[3px] border-white/70" />
+          </div>
+          <div className="min-w-0 flex-1 flex flex-col items-start justify-center">
+            <div className="h-4 sm:h-5 w-16 sm:w-24 rounded-md skeleton-shimmer-blush" />
+            <div className="mt-2 sm:mt-3 w-12 sm:w-16 h-5 sm:h-6 rounded-full skeleton-shimmer-blush" />
           </div>
         </div>
       ))}

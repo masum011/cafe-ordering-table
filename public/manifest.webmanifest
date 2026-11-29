@@ -1,0 +1,19 @@
+{
+  "name": "ApnaTea",
+  "short_name": "ApnaTea",
+  "description": "Tea shop and cafe ordering app",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F6F3",
+  "theme_color": "#D92626",
+  "icons": [
+    {
+      "src": "/assets/aistudio/apna-tea-logo_dfdb7a1b.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

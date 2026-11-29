@@ -72,7 +72,7 @@ export function CustomerLayout() {
     <div className="customer-theme min-h-dvh bg-[#F7F6F3] text-[#1C1917] flex flex-col">
       {/* Ultra-Clean Single-Row Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-[#EAE7E1]">
-        <div className="max-w-7xl mx-auto px-3.5 md:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3.5 md:px-6 h-[72px] sm:h-20 flex items-center justify-between gap-3">
           {/* Left: Back (if not menu) + Brand Emblem + Title + Order Preference Info */}
           <div className="flex items-center gap-2.5 min-w-0">
             {!isMenuRoute && (

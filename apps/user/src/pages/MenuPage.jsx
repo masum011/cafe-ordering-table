@@ -116,11 +116,11 @@ export function MenuPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-56px)]">
+    <div className="flex min-h-[calc(100dvh-72px)] sm:min-h-[calc(100dvh-80px)]">
       {/* Left Vertical Category Sidebar */}
       <aside
         aria-label="Category sidebar"
-        className="w-[84px] sm:w-44 md:w-52 shrink-0 bg-white border-r border-[#EAE7E1] sticky top-14 h-[calc(100dvh-56px)] overflow-y-auto no-scrollbar py-3 px-1.5 sm:px-3 space-y-1.5"
+        className="w-[84px] sm:w-44 md:w-52 shrink-0 bg-white border-r border-[#EAE7E1] sticky top-[72px] sm:top-20 h-[calc(100dvh-72px)] sm:h-[calc(100dvh-80px)] overflow-y-auto no-scrollbar py-3 px-1.5 sm:px-3 space-y-1.5"
       >
         {isLoading ? (
           <MenuSidebarSkeleton count={6} />
@@ -267,7 +267,7 @@ export function MenuPage() {
                           key={product.id}
                           whileTap={{ scale: 0.985 }}
                           onClick={() => openModal(product, variants[0]?.name || null)}
-                          className={`bg-white rounded-2xl border border-[#EAE7E1] shadow-[0_1px_4px_rgba(0,0,0,0.03)] p-2 flex items-stretch gap-2 cursor-pointer transition-shadow hover:shadow-sm ${
+                          className={`h-full bg-white rounded-2xl border border-[#EAE7E1] shadow-[0_1px_4px_rgba(0,0,0,0.03)] pl-0 pr-2 py-2 flex items-stretch gap-2 cursor-pointer transition-shadow hover:shadow-sm ${
                             product.is_sold_out ? 'opacity-60' : ''
                           }`}
                         >

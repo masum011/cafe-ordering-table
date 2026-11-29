@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ChevronRight,
   Check,
-  Table2,
   ShieldCheck,
   Coffee,
   Store,
@@ -167,7 +166,7 @@ export function TableLandingPage() {
   return (
     <div className="customer-theme min-h-dvh flex flex-col">
       <header className="border-b border-[#E7E5E0] bg-white/80 backdrop-blur-md">
-        <div className="max-w-4xl mx-auto px-4 sm:px-10 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+        <div className="max-w-4xl mx-auto px-4 sm:px-10 h-[72px] sm:h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-500 flex items-center justify-center shrink-0">
               <Coffee className="w-6 h-6 sm:w-7 sm:h-7 text-[#75451D]" strokeWidth={1.6} />
@@ -293,61 +292,74 @@ export function TableLandingPage() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4 pt-1 sm:pt-2"
             >
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg sm:text-2xl font-bold text-[#352619]">Select Your Table</h2>
-                <span className="text-xs sm:text-sm text-[#796958]">{tables.length || 12} Tables</span>
-              </div>
-
-              {isLoading ? (
-                <TableGridSkeleton count={12} />
-              ) : isError ? (
-                <div className="bg-white border border-[#E7E5E0] rounded-2xl p-6 text-center space-y-3">
-                  <p className="text-sm text-[#B91C1C]">
-                    Unable to load tables. Check your connection and try again.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => refetch()}
-                    className="min-h-[40px] px-4 rounded-xl bg-[#D92626] text-white text-xs font-semibold"
-                  >
-                    Retry
-                  </button>
+              <div className="rounded-[24px] border border-[#E3D3BF] bg-[#FFFDF8] p-3 sm:p-5 shadow-[0_12px_28px_rgba(92,63,36,0.08)]">
+                <div className="flex items-center justify-between mb-3 sm:mb-5">
+                  <h2 className="text-xl sm:text-3xl font-bold text-[#352619]">Select Your Table</h2>
+                  <span className="text-sm sm:text-lg text-[#796958]">{tables.length || 12} Tables</span>
                 </div>
-              ) : (
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {tables.map((t) => {
-                    const isBusy = t.status !== 'Available';
-                    return (
-                      <motion.button
-                        key={t.id}
-                        type="button"
-                        whileTap={{ scale: 0.97 }}
-                        disabled={joiningTable === t.table_number}
-                        onClick={() => handleSelectTable(t.table_number)}
-                        className="group text-left bg-transparent backdrop-blur-sm hover:bg-[#FFF7EB]/35 hover:border-amber-500 border border-[#D8C6AF] rounded-[20px] px-2.5 py-2 sm:px-5 sm:py-3 transition-all flex items-center gap-2 sm:gap-4 min-h-[76px] sm:min-h-[106px] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(89,58,27,0.1)]"
-                      >
-                        <Table2 className="w-6 h-6 sm:w-9 sm:h-9 text-[#795A3A] shrink-0" strokeWidth={1.8} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="block font-display font-bold text-sm sm:text-[22px] text-[#352619] leading-tight whitespace-nowrap">
-                              Table {String(t.table_number).padStart(2, '0')}
+
+                {isLoading ? (
+                  <TableGridSkeleton count={12} />
+                ) : isError ? (
+                  <div className="bg-white border border-[#E7E5E0] rounded-2xl p-6 text-center space-y-3">
+                    <p className="text-sm text-[#B91C1C]">
+                      Unable to load tables. Check your connection and try again.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => refetch()}
+                      className="min-h-[40px] px-4 rounded-xl bg-[#D92626] text-white text-xs font-semibold"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+                    {tables.map((t) => {
+                      const isBusy = t.status !== 'Available';
+                      const selectedColor = isBusy ? '#C96A34' : '#A9713F';
+                      return (
+                        <motion.button
+                          key={t.id}
+                          type="button"
+                          whileTap={{ scale: 0.97 }}
+                          disabled={joiningTable === t.table_number}
+                          className={`group relative min-h-[96px] sm:min-h-[112px] rounded-[18px] border bg-[#FFFDF8] px-2 py-2.5 sm:px-3 sm:py-3 flex items-center justify-between gap-1 sm:gap-2 transition-all ${
+                            isBusy
+                              ? 'border-orange-400 shadow-[0_5px_16px_rgba(233,125,59,0.12)]'
+                              : 'border-[#D8C6AF] shadow-[0_4px_12px_rgba(92,63,36,0.06)] hover:border-orange-300'
+                          } hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(92,63,36,0.12)]`}
+                          onClick={() => handleSelectTable(t.table_number)}
+                        >
+                          <div className="relative w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] shrink-0">
+                            <span className="absolute left-1/2 top-0 -translate-x-1/2 w-5 h-2.5 sm:w-7 sm:h-3 rounded-md bg-[#8A5F40] shadow-[inset_0_-2px_2px_rgba(71,45,27,0.15)]" />
+                            <span className="absolute left-1/2 bottom-0 -translate-x-1/2 w-5 h-2.5 sm:w-7 sm:h-3 rounded-md bg-[#8A5F40] shadow-[inset_0_-2px_2px_rgba(71,45,27,0.15)]" />
+                            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-2.5 h-6 sm:w-3 sm:h-7 rounded-md bg-[#AA8767] shadow-[inset_-2px_0_3px_rgba(71,45,27,0.12)]" />
+                            <span className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-6 sm:w-3 sm:h-7 rounded-md bg-[#AA8767] shadow-[inset_-2px_0_3px_rgba(71,45,27,0.12)]" />
+                            <span
+                              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[48px] h-[48px] sm:w-[58px] sm:h-[58px] rounded-full border-[3px] border-white/70 flex items-center justify-center text-base sm:text-xl font-bold text-white shadow-[0_5px_10px_rgba(92,63,36,0.16)]"
+                              style={{ backgroundColor: selectedColor }}
+                            >
+                              {String(t.table_number).padStart(2, '0')}
                             </span>
-                            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#796958] shrink-0 group-hover:translate-x-0.5 transition-transform" />
                           </div>
-                          <div className="flex items-center justify-between gap-1 mt-1">
-                            <span className="block text-xs sm:text-base text-[#796958] whitespace-nowrap">{t.capacity} seats</span>
-                            <span className={`shrink-0 rounded-full px-2 sm:px-4 py-0.5 sm:py-1.5 text-[10px] sm:text-sm font-semibold text-white ${
-                              isBusy ? 'bg-amber-700' : 'bg-green-700'
+
+                          <div className="min-w-0 flex-1 flex flex-col items-start justify-center text-left">
+                            <div className="text-sm sm:text-xl font-bold text-[#352619] leading-tight whitespace-nowrap">
+                              Table {String(t.table_number).padStart(2, '0')}
+                            </div>
+                            <span className={`mt-2 sm:mt-3 shrink-0 rounded-full px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-sm font-semibold leading-none text-white ${
+                              isBusy ? 'bg-[#E66A18]' : 'bg-[#168B4A]'
                             }`}>
                               {isBusy ? 'Active' : 'Ready'}
                             </span>
                           </div>
-                        </div>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              )}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </motion.section>
           ) : (
             <motion.section
@@ -437,15 +449,25 @@ export function TableLandingPage() {
       <footer className="border-t border-[#624A39] bg-[#160E09]/80 mt-auto">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#C8B7A6]">
           <p>
-            <strong className="font-semibold text-[#1C1917]">{outlet?.name || 'ApnaTea'}</strong> · Tea Shop &amp; Coffee Shop ·{' '}
+            <strong className="font-semibold text-amber-500">{outlet?.name || 'ApnaTea'}</strong> · Tea Shop &amp; Coffee Shop ·{' '}
             {outlet?.address || 'Ashapur Road, Chanchal, Malda Division, West Bengal'}
           </p>
-          <Link
-            to="/menu"
-            className="font-medium text-[#D92626] hover:underline whitespace-nowrap"
-          >
-            Browse Full Menu
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="https://masumdev.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#C8B7A6] hover:text-white hover:underline whitespace-nowrap"
+            >
+              Developer: masumdev.in
+            </a>
+            <Link
+              to="/menu"
+              className="font-medium text-[#D92626] hover:underline whitespace-nowrap"
+            >
+              Browse Full Menu
+            </Link>
+          </div>
         </div>
       </footer>
     </div>
