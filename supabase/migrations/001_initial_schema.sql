@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS public.restaurant_tables (
   table_number INTEGER NOT NULL UNIQUE CHECK (table_number BETWEEN 1 AND 12),
   label TEXT NOT NULL,
   capacity INTEGER NOT NULL DEFAULT 4 CHECK (capacity > 0),
-  status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Occupied', 'Order Ready', 'Payment Pending')),
+  status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Pending', 'Occupied', 'Order Ready', 'Payment Pending')),
   active_session_id UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -143,7 +143,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   customer_phone TEXT DEFAULT '',
   delivery_address TEXT DEFAULT '',
   round_number INTEGER NOT NULL DEFAULT 1 CHECK (round_number >= 1),
-  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Confirmed', 'Served', 'Completed', 'Cancelled')),
+  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Confirmed', 'Cancelled')),
   subtotal NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (subtotal >= 0),
   tax_amount NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (tax_amount >= 0),
   total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (total_amount >= 0),

@@ -10,7 +10,6 @@ export function useRealtimeSync() {
         queryClient.invalidateQueries({ queryKey: ['catalog'] });
         queryClient.invalidateQueries({ queryKey: ['admin-products'] });
         queryClient.invalidateQueries({ queryKey: ['admin-categories'] });
-        queryClient.invalidateQueries({ queryKey: ['admin-addon-groups'] });
     };
 
     const invalidateOrders = () => {
@@ -22,6 +21,7 @@ export function useRealtimeSync() {
       queryClient.invalidateQueries({ queryKey: ['admin-table-detail'] });
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-today-product-sales'] });
     };
 
     const invalidateSettings = () => {
@@ -34,9 +34,6 @@ export function useRealtimeSync() {
         .channel('cafe-live-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, invalidateCatalog)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, invalidateCatalog)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'addon_groups' }, invalidateCatalog)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'addons' }, invalidateCatalog)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'product_addon_groups' }, invalidateCatalog)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'outlet_settings' }, invalidateSettings)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'restaurant_tables' }, invalidateOrders)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'table_sessions' }, invalidateOrders)

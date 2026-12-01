@@ -14,7 +14,6 @@ import { AdminTableDetailPage } from './pages/AdminTableDetailPage.jsx';
 import { AdminOrdersPage } from './pages/AdminOrdersPage.jsx';
 import { AdminProductsPage } from './pages/AdminProductsPage.jsx';
 import { AdminCategoriesPage } from './pages/AdminCategoriesPage.jsx';
-import { AdminAddonsPage } from './pages/AdminAddonsPage.jsx';
 import { AdminHistoryPage } from './pages/AdminHistoryPage.jsx';
 import { AdminPaymentsPage } from './pages/AdminPaymentsPage.jsx';
 import { AdminSettingsPage } from './pages/AdminSettingsPage.jsx';
@@ -33,7 +32,6 @@ function AdminRoutes() {
         <Route path="orders" element={<AdminOrdersPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="categories" element={<AdminCategoriesPage />} />
-        <Route path="addons" element={<AdminAddonsPage />} />
         <Route path="history" element={<AdminHistoryPage />} />
         <Route path="payments" element={<AdminPaymentsPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />

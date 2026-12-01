@@ -2,11 +2,11 @@ import { createClient } from '@supabase/supabase-js';
 import { isSupabaseConfigured, requireSupabase, supabase } from '../lib/supabase.js';
 
 const ORDER_WITH_DETAILS =
-  '*, order_items(*, order_item_addons(*)), order_status_history(*)';
+  '*, order_items(*), order_status_history(*)';
 const ADMIN_ORDER_WITH_DETAILS =
-  '*, table_sessions!inner(payment_status,total_amount,paid_amount), order_items(*, order_item_addons(*)), order_status_history(*)';
+  '*, table_sessions!inner(payment_status,total_amount,paid_amount), order_items(*), order_status_history(*)';
 const SESSION_WITH_DETAILS =
-  '*, orders(*, order_items(*, order_item_addons(*)), order_status_history(*)), payments(*)';
+  '*, orders(*, order_items(*), order_status_history(*)), payments(*)';
 
 function unwrap({ data, error }) {
   if (error) throw new Error(error.message);
@@ -33,33 +33,13 @@ async function getCatalog(includeUnavailable = false) {
     categoryQuery.eq('is_active', true);
     productQuery.eq('is_available', true);
   }
-  const [categories, products, groups, addons, links] = await Promise.all([
+  const [categories, products] = await Promise.all([
     unwrap(await categoryQuery),
     unwrap(await productQuery),
-    unwrap(await db.from('addon_groups').select('*').order('name')),
-    unwrap(await db.from('addons').select('*').order('price').order('name')),
-    unwrap(await db.from('product_addon_groups').select('*')),
   ]);
-  const visibleGroups = groups.filter((group) => includeUnavailable || group.is_active);
-  const groupData = visibleGroups.map((group) => ({
-    ...group,
-    addons: addons.filter(
-      (addon) => addon.addon_group_id === group.id && (includeUnavailable || addon.is_available)
-    ),
-  }));
   const catalogProducts = products
     .filter((product) => categories.some((category) => category.id === product.category_id))
-    .map((product) => {
-      const addonGroupIds = links
-        .filter((link) => link.product_id === product.id)
-        .map((link) => link.addon_group_id);
-      return {
-        ...product,
-        variants: product.variants || [],
-        addon_group_ids: addonGroupIds,
-        addon_groups: groupData.filter((group) => addonGroupIds.includes(group.id)),
-      };
-    });
+    .map((product) => ({ ...product, variants: product.variants || [] }));
   return { categories, products: catalogProducts };
 }
 
@@ -71,10 +51,7 @@ function normalizeOrder(order) {
   const { order_items = [], order_status_history = [], ...rest } = order;
   return {
     ...rest,
-    items: order_items.map(({ order_item_addons = [], ...item }) => ({
-      ...item,
-      addons: order_item_addons,
-    })),
+    items: order_items,
     status_history: order_status_history,
   };
 }
@@ -274,7 +251,7 @@ export const api = {
           .limit(150)
       ),
     ]);
-    const activeOrders = orders.filter((order) => ['Pending', 'Confirmed', 'Served'].includes(order.status));
+    const activeOrders = orders.filter((order) => ['Pending', 'Confirmed'].includes(order.status));
     const today = new Date().toISOString().slice(0, 10);
     const todaysOrders = orders.filter(
       (order) => order.created_at?.slice(0, 10) === today && order.status !== 'Cancelled'
@@ -367,19 +344,17 @@ export const api = {
       p_tax_rate: outlet.tax_rate,
     });
   },
-  closeTableSession: async (tableNumber) => {
-    await ensureStaff();
-    return rpc('close_table_session', { p_table_number: Number(tableNumber) });
-  },
-
   getAdminOrders: async (filters = {}) => {
     await ensureStaff();
     const db = requireSupabase();
     let query = db
       .from('orders')
       .select(ADMIN_ORDER_WITH_DETAILS);
-    if (filters.scope === 'active') query = query.in('status', ['Pending', 'Confirmed', 'Served']);
-    if (filters.scope === 'history') query = query.in('status', ['Completed', 'Cancelled']);
+    if (filters.scope === 'active') query = query.in('status', ['Pending', 'Confirmed']);
+    if (filters.scope === 'history') {
+      query = query.eq('table_sessions.status', 'Closed');
+      if (filters.status && filters.status !== 'All') query = query.eq('status', filters.status);
+    }
     if (filters.status && filters.status !== 'All') query = query.eq('status', filters.status);
     if (filters.order_type && filters.order_type !== 'All') query = query.eq('order_type', filters.order_type);
     if (filters.table_number && filters.table_number !== 'All') {
@@ -388,10 +363,28 @@ export const api = {
     if (filters.payment_status && filters.payment_status !== 'All') {
       query = query.eq('table_sessions.payment_status', filters.payment_status);
     }
+    if (filters.start_date) {
+      query = query.gte('created_at', `${filters.start_date}T00:00:00`);
+    }
+    if (filters.end_date) {
+      query = query.lte('created_at', `${filters.end_date}T23:59:59.999`);
+    }
     if (filters.date) {
       const start = `${filters.date}T00:00:00`;
       const end = `${filters.date}T23:59:59.999`;
       query = query.gte('created_at', start).lte('created_at', end);
+    }
+    if (filters.scope === 'history' && (filters.start_date || filters.end_date)) {
+      const pageSize = 1000;
+      const orders = [];
+      for (let offset = 0; ; offset += pageSize) {
+        const batch = unwrap(
+          await query.order('created_at', { ascending: false }).range(offset, offset + pageSize - 1)
+        );
+        orders.push(...batch.map(normalizeOrder));
+        if (batch.length < pageSize) break;
+      }
+      return attachSessionAmounts(orders);
     }
     return attachSessionAmounts(await fetchOrders(query.limit(150)));
   },
@@ -410,7 +403,6 @@ export const api = {
       p_product_id: payload.product_id,
       p_variant_name: payload.variant_name || '',
       p_quantity: payload.quantity || 1,
-      p_addon_ids: payload.addon_ids || [],
       p_special_instructions: payload.special_instructions || '',
     });
   },
@@ -469,6 +461,83 @@ export const api = {
     });
     return { payments, summary: [...summary.values()] };
   },
+  getAdminPaymentsByDateRange: async ({ start_date, end_date } = {}) => {
+    await ensureStaff();
+    const pageSize = 1000;
+    const payments = [];
+
+    for (let offset = 0; ; offset += pageSize) {
+      let query = requireSupabase()
+        .from('payments')
+        .select('id,amount,method,created_at,table_number,reference_note,table_sessions(order_type,customer_name)')
+        .order('created_at', { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (start_date) query = query.gte('created_at', `${start_date}T00:00:00`);
+      if (end_date) query = query.lte('created_at', `${end_date}T23:59:59.999`);
+
+      const batch = unwrap(await query);
+      payments.push(...batch);
+      if (batch.length < pageSize) break;
+    }
+
+    const summary = new Map();
+    let total = 0;
+    for (const payment of payments) {
+      const amount = Number(payment.amount || 0);
+      const method = payment.method;
+      const row = summary.get(method) || { method, total: 0, count: 0 };
+      row.total += amount;
+      row.count += 1;
+      total += amount;
+      summary.set(method, row);
+    }
+
+    return { payments, count: payments.length, total, summary: [...summary.values()] };
+  },
+
+  getAdminTodayProductSales: async () => {
+    await ensureStaff();
+    const db = requireSupabase();
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+
+    const orders = unwrap(
+      await db
+        .from('orders')
+        .select('id,total_amount,status,created_at,order_items(product_name,quantity,line_total)')
+        .gte('created_at', start.toISOString())
+        .lte('created_at', now.toISOString())
+        .neq('status', 'Cancelled')
+        .order('created_at', { ascending: false })
+    );
+
+    const productMap = new Map();
+    let sales = 0;
+    for (const order of orders || []) {
+      sales += Number(order.total_amount || 0);
+      for (const item of order.order_items || []) {
+        const name = item.product_name || 'Unknown Product';
+        const row = productMap.get(name) || { name, quantity: 0, sales: 0 };
+        row.quantity += Number(item.quantity || 0);
+        row.sales += Number(item.line_total || 0);
+        productMap.set(name, row);
+      }
+    }
+
+    const products = [...productMap.values()].sort((a, b) =>
+      b.quantity - a.quantity || b.sales - a.sales
+    );
+    const orderCount = (orders || []).length;
+
+    return {
+      sales,
+      order_count: orderCount,
+      average_order: orderCount ? sales / orderCount : 0,
+      products,
+      top_product: products[0] || null,
+    };
+  },
 
   getAdminCategories: async () => {
     await ensureStaff();
@@ -513,51 +582,31 @@ export const api = {
   createProduct: async (payload) => {
     await ensureStaff();
     const db = requireSupabase();
-    const { addon_group_ids = [], ...product } = payload;
     const created = unwrap(
       await db
         .from('products')
         .insert({
-          category_id: product.category_id,
-          name: String(product.name).trim(),
-          description: product.description || '',
-          price: Number(product.price),
-          image_url: product.image_url || '',
-          variants: product.variants || [],
-          is_available: product.is_available ?? true,
-          is_sold_out: product.is_sold_out ?? false,
-          requires_age_verification: product.requires_age_verification ?? false,
-          display_order: Number(product.display_order || 0),
+          category_id: payload.category_id,
+          name: String(payload.name).trim(),
+          description: payload.description || '',
+          price: Number(payload.price),
+          image_url: payload.image_url || '',
+          variants: payload.variants || [],
+          is_available: payload.is_available ?? true,
+          is_sold_out: payload.is_sold_out ?? false,
+          requires_age_verification: payload.requires_age_verification ?? false,
+          display_order: Number(payload.display_order || 0),
         })
         .select()
         .single()
     );
-    if (addon_group_ids.length) {
-      unwrap(
-        await db
-          .from('product_addon_groups')
-          .insert(addon_group_ids.map((addon_group_id) => ({ product_id: created.id, addon_group_id })))
-      );
-    }
     return created;
   },
   updateProduct: async (id, payload) => {
     await ensureStaff();
-    const db = requireSupabase();
-    const { addon_group_ids, ...updates } = payload;
     const updated = unwrap(
-      await db.from('products').update(updates).eq('id', id).select().single()
+      await requireSupabase().from('products').update(payload).eq('id', id).select().single()
     );
-    if (addon_group_ids) {
-      unwrap(await db.from('product_addon_groups').delete().eq('product_id', id));
-      if (addon_group_ids.length) {
-        unwrap(
-          await db
-            .from('product_addon_groups')
-            .insert(addon_group_ids.map((addon_group_id) => ({ product_id: id, addon_group_id })))
-        );
-      }
-    }
     return updated;
   },
   deleteProduct: async (id) => {
@@ -574,67 +623,6 @@ export const api = {
       );
     }
     return unwrap(await db.from('products').delete().eq('id', id));
-  },
-
-  getAdminAddonGroups: async () => {
-    await ensureStaff();
-    const db = requireSupabase();
-    const [groups, addons] = await Promise.all([
-      unwrap(await db.from('addon_groups').select('*').order('name')),
-      unwrap(await db.from('addons').select('*').order('price').order('name')),
-    ]);
-    return groups.map((group) => ({
-      ...group,
-      addons: addons.filter((addon) => addon.addon_group_id === group.id),
-    }));
-  },
-  createAddonGroup: async (payload) => {
-    await ensureStaff();
-    return unwrap(
-      await requireSupabase()
-        .from('addon_groups')
-        .insert({
-          name: String(payload.name).trim(),
-          selection_type: payload.selection_type || 'multiple',
-          is_required: payload.is_required ?? false,
-          is_active: payload.is_active ?? true,
-        })
-        .select()
-        .single()
-    );
-  },
-  updateAddonGroup: async (id, payload) => {
-    await ensureStaff();
-    return unwrap(
-      await requireSupabase().from('addon_groups').update(payload).eq('id', id).select().single()
-    );
-  },
-  deleteAddonGroup: async (id) => {
-    await ensureStaff();
-    return unwrap(await requireSupabase().from('addon_groups').delete().eq('id', id));
-  },
-  createAddon: async (payload) => {
-    await ensureStaff();
-    return unwrap(
-      await requireSupabase()
-        .from('addons')
-        .insert({
-          addon_group_id: payload.addon_group_id,
-          name: String(payload.name).trim(),
-          price: Number(payload.price || 0),
-          is_available: payload.is_available ?? true,
-        })
-        .select()
-        .single()
-    );
-  },
-  updateAddon: async (id, payload) => {
-    await ensureStaff();
-    return unwrap(await requireSupabase().from('addons').update(payload).eq('id', id).select().single());
-  },
-  deleteAddon: async (id) => {
-    await ensureStaff();
-    return unwrap(await requireSupabase().from('addons').delete().eq('id', id));
   },
 
   updateSettings: async (payload) => {

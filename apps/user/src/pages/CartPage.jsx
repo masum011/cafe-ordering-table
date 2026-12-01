@@ -58,7 +58,7 @@ export function CartPage() {
   const currency = outlet?.currency_symbol || '₹';
   const taxRate = outlet?.tax_rate ?? 0.05;
 
-  const subtotal = items.reduce((acc, it) => acc + (it.unitPrice + it.addonsTotal) * it.quantity, 0);
+  const subtotal = items.reduce((acc, it) => acc + it.unitPrice * it.quantity, 0);
   const tax = Math.round(subtotal * taxRate * 100) / 100;
   const total = Math.round((subtotal + tax) * 100) / 100;
 
@@ -90,7 +90,6 @@ export function CartPage() {
           product_id: it.productId,
           variant_name: it.variantName,
           quantity: it.quantity,
-          addon_ids: (it.addons || []).map((a) => a.id),
           special_instructions: it.specialInstructions || '',
         })),
       });
@@ -189,7 +188,7 @@ export function CartPage() {
               <div className="text-[11px] text-[#6B6661]">
                 {isLocalDelivery
                   ? 'Delivered to your local Chanchal address'
-                  : 'Served directly to your table'}
+                  : 'Brought directly to your table'}
               </div>
             </div>
           </div>
@@ -283,7 +282,7 @@ export function CartPage() {
       <div className="bg-white border border-[#E7E5E0] rounded-2xl divide-y divide-[#E7E5E0] overflow-hidden">
         <AnimatePresence initial={false}>
           {items.map((item) => {
-            const lineTotal = (item.unitPrice + item.addonsTotal) * item.quantity;
+            const lineTotal = item.unitPrice * item.quantity;
             return (
               <motion.div
                 key={item.id}
@@ -314,12 +313,6 @@ export function CartPage() {
 
                     {item.variantName && (
                       <p className="text-xs text-[#6B6661] mt-0.5">{item.variantName}</p>
-                    )}
-
-                    {item.addons?.length > 0 && (
-                      <p className="text-xs text-[#6B6661] mt-0.5">
-                        Add-ons: {item.addons.map((a) => a.name).join(', ')}
-                      </p>
                     )}
 
                     <div className="flex items-center justify-between gap-2 mt-2.5">

@@ -96,7 +96,6 @@ export function MenuPage() {
 
     const hasOptions =
       (product.variants && product.variants.length > 0) ||
-      (product.addon_groups && product.addon_groups.length > 0) ||
       product.requires_age_verification;
 
     if (hasOptions) {
@@ -108,7 +107,6 @@ export function MenuPage() {
       product,
       variantName: '',
       variantPriceDelta: 0,
-      addons: [],
       quantity: 1,
       specialInstructions: '',
     });

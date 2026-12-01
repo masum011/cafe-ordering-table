@@ -147,6 +147,8 @@ export function AdminOverviewPage() {
               const colorCls =
                 t.status === 'Available'
                   ? 'border-[#E7E5E0] bg-white text-[#1C1917]'
+                  : t.status === 'Pending'
+                  ? 'border-amber-300 bg-amber-50 text-amber-900'
                   : t.status === 'Order Ready'
                   ? 'border-[#1B4D3E] bg-[#1B4D3E]/10 text-[#1B4D3E]'
                   : t.status === 'Payment Pending'

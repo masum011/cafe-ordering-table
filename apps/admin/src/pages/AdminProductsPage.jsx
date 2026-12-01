@@ -22,7 +22,6 @@ const EMPTY_FORM = {
   requires_age_verification: false,
   display_order: 0,
   variants: [],
-  addon_group_ids: [],
 };
 
 export function AdminProductsPage() {
@@ -38,7 +37,6 @@ export function AdminProductsPage() {
 
   const { data: outlet } = useQuery({ queryKey: ['outlet'], queryFn: api.getOutlet });
   const { data: categories = [] } = useQuery({ queryKey: ['admin-categories'], queryFn: api.getAdminCategories });
-  const { data: addonGroups = [] } = useQuery({ queryKey: ['admin-addon-groups'], queryFn: api.getAdminAddonGroups });
   const { data: products = [], isLoading } = useQuery({ queryKey: ['admin-products'], queryFn: api.getAdminProducts });
 
   const invalidate = () => {
@@ -100,7 +98,6 @@ export function AdminProductsPage() {
       requires_age_verification: Boolean(p.requires_age_verification),
       display_order: p.display_order || 0,
       variants: p.variants || [],
-      addon_group_ids: p.addon_group_ids || [],
     });
     setModalOpen(true);
   };
@@ -138,7 +135,7 @@ export function AdminProductsPage() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-[#1C1917] tracking-tight">Products</h1>
-          <p className="text-xs text-[#6B6661] mt-0.5">Manage menu items, prices, stock availability, variants, and add-ons</p>
+          <p className="text-xs text-[#6B6661] mt-0.5">Manage menu items, prices, stock availability, and variants</p>
         </div>
         <button
           type="button"
@@ -422,36 +419,6 @@ export function AdminProductsPage() {
             ))}
           </div>
 
-          {/* Connected Add-on Groups */}
-          <div className="space-y-2 pt-2 border-t border-[#E7E5E0]">
-            <span className="block text-xs font-semibold">Connected Add-on Groups</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {addonGroups.map((g) => {
-                const checked = form.addon_group_ids.includes(g.id);
-                return (
-                  <label
-                    key={g.id}
-                    className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer ${
-                      checked ? 'border-[#1B4D3E] bg-[#1B4D3E]/5 font-medium' : 'border-[#E7E5E0]'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(e) => {
-                        const next = e.target.checked
-                          ? [...form.addon_group_ids, g.id]
-                          : form.addon_group_ids.filter((id) => id !== g.id);
-                        setForm({ ...form, addon_group_ids: next });
-                      }}
-                      className="w-4 h-4 accent-[#1B4D3E]"
-                    />
-                    <span className="truncate">{g.name}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </ModalSheet>
 

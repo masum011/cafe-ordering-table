@@ -63,11 +63,6 @@ export function PrintableReceipt({ outlet, session }) {
                 {it.quantity}x {it.product_name}
                 {it.variant_name ? ` (${it.variant_name})` : ''}
               </div>
-              {it.addons?.length > 0 && (
-                <div className="text-[10px] text-[#6B6661]">
-                  + {it.addons.map((a) => a.addon_name).join(', ')}
-                </div>
-              )}
             </div>
             <div className="tabular-nums shrink-0">{formatCurrency(it.line_total, currency)}</div>
           </div>

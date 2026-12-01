@@ -150,7 +150,7 @@ export function ActiveOrderSkeleton() {
             <div className="h-6 w-20 rounded-lg skeleton-shimmer" />
           </div>
 
-          {/* 3-Step Timeline (Pending -> Confirmed -> Served) */}
+          {/* 2-Step Timeline (Pending -> Confirmed) */}
           <div className="grid grid-cols-3 gap-1.5 pt-1">
             {[0, 1, 2].map((s) => (
               <div key={s} className="flex flex-col items-center gap-1.5">

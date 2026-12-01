@@ -60,10 +60,7 @@ export function CustomerLayout() {
 
   const currency = outlet?.currency_symbol || '₹';
   const totalCartQty = cartItems.reduce((acc, it) => acc + it.quantity, 0);
-  const totalCartAmount = cartItems.reduce(
-    (acc, it) => acc + (it.unitPrice + it.addonsTotal) * it.quantity,
-    0
-  );
+  const totalCartAmount = cartItems.reduce((acc, it) => acc + it.unitPrice * it.quantity, 0);
 
   const isMenuRoute = location.pathname === '/menu';
   const activeRoundsCount = (activeSession?.orders || []).filter((o) => o.status !== 'Cancelled').length;

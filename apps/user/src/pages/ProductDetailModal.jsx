@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Minus, Plus, X, ShoppingCart, ShieldAlert, Check } from 'lucide-react';
+import { Minus, Plus, X, ShoppingCart, ShieldAlert } from 'lucide-react';
 import { ProductMedia } from '@cafe/shared/components/ui/ProductMedia.jsx';
 import { formatCurrency } from '@cafe/shared/utils/format.js';
 import { useCartStore } from '@cafe/shared/store/useCartStore.js';
@@ -14,7 +14,6 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
 
   // Map of variantName (or '__base__') -> quantity
   const [variantQtys, setVariantQtys] = useState({});
-  const [selectedAddons, setSelectedAddons] = useState([]);
   const [instructions, setInstructions] = useState('');
   const [localAgeConfirm, setLocalAgeConfirm] = useState(false);
 
@@ -33,7 +32,6 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
     } else {
       setVariantQtys({ __base__: 1 });
     }
-    setSelectedAddons([]);
     setInstructions('');
     setLocalAgeConfirm(ageVerified);
   }, [product, initialVariantName, open, ageVerified]);
@@ -53,28 +51,12 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
   }, [open, onClose]);
 
   const variants = product?.variants || [];
-  const addonGroups = product?.addon_groups || [];
-  const addonsTotal = selectedAddons.reduce((acc, a) => acc + Number(a.price || 0), 0);
 
   const updateQty = (key, delta) => {
     setVariantQtys((prev) => {
       const next = Math.max(0, Math.min(20, (prev[key] || 0) + delta));
       return { ...prev, [key]: next };
     });
-  };
-
-  const toggleAddon = (group, addon) => {
-    if (group.selection_type === 'single') {
-      const groupAddonIds = new Set((group.addons || []).map((a) => a.id));
-      const already = selectedAddons.some((a) => a.id === addon.id);
-      const filtered = selectedAddons.filter((a) => !groupAddonIds.has(a.id));
-      setSelectedAddons(already ? filtered : [...filtered, addon]);
-    } else {
-      const exists = selectedAddons.some((a) => a.id === addon.id);
-      setSelectedAddons(
-        exists ? selectedAddons.filter((a) => a.id !== addon.id) : [...selectedAddons, addon]
-      );
-    }
   };
 
   // Compute total quantity and total price across all selected variants
@@ -87,22 +69,16 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
       const q = variantQtys[v.name] || 0;
       if (q > 0) {
         totalQty += q;
-        totalPrice += (basePrice + Number(v.priceDelta || 0) + addonsTotal) * q;
+        totalPrice += (basePrice + Number(v.priceDelta || 0)) * q;
       }
     });
   } else {
     totalQty = variantQtys.__base__ || 0;
-    totalPrice = (basePrice + addonsTotal) * totalQty;
+    totalPrice = basePrice * totalQty;
   }
 
-  const missingRequiredGroup = addonGroups.find((g) => {
-    if (!g.is_required) return false;
-    const ids = new Set((g.addons || []).map((a) => a.id));
-    return !selectedAddons.some((sa) => ids.has(sa.id));
-  });
-
   const needsAgeCheck = Boolean(product?.requires_age_verification) && !localAgeConfirm;
-  const isDisabled = !product || product.is_sold_out || totalQty === 0 || Boolean(missingRequiredGroup) || needsAgeCheck;
+  const isDisabled = !product || product.is_sold_out || totalQty === 0 || needsAgeCheck;
 
   const handleAdd = () => {
     if (!product) return;
@@ -118,7 +94,6 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
             product,
             variantName: v.name,
             variantPriceDelta: Number(v.priceDelta || 0),
-            addons: selectedAddons,
             quantity: q,
             specialInstructions: instructions.trim(),
           });
@@ -129,7 +104,6 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
         product,
         variantName: '',
         variantPriceDelta: 0,
-        addons: selectedAddons,
         quantity: totalQty,
         specialInstructions: instructions.trim(),
       });
@@ -293,47 +267,6 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
             )}
           </div>
 
-          {/* Optional Add-on Groups (Compact Chips) */}
-          {addonGroups.length > 0 && (
-            <div className="space-y-3 pt-1">
-              {addonGroups.map((group) => (
-                <div key={group.id} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#1C1917]">{group.name}</span>
-                    <span className="text-[11px] text-[#6B6661]">
-                      {group.is_required ? 'Required' : 'Optional'}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(group.addons || []).map((addon) => {
-                      const checked = selectedAddons.some((a) => a.id === addon.id);
-                      return (
-                        <button
-                          key={addon.id}
-                          type="button"
-                          onClick={() => toggleAddon(group, addon)}
-                          className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs inline-flex items-center gap-1.5 transition-colors ${
-                            checked
-                              ? 'border-[#D92626] bg-[#FDF2F2] text-[#D92626] font-semibold'
-                              : 'border-[#EAE7E1] bg-white text-[#44403C] hover:bg-[#F7F6F3]'
-                          }`}
-                        >
-                          {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
-                          <span>{addon.name}</span>
-                          {Number(addon.price) > 0 && (
-                            <span className="font-mono text-[11px] opacity-80">
-                              +{formatCurrency(addon.price, currency)}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
           {/* Age Verification for Smoking Products */}
           {product.requires_age_verification && (
             <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
@@ -378,8 +311,6 @@ export function ProductDetailModal({ product, initialVariantName = null, open, o
                 ? 'Sold Out'
                 : totalQty === 0
                 ? 'Select quantity'
-                : missingRequiredGroup
-                ? `Select ${missingRequiredGroup.name}`
                 : needsAgeCheck
                 ? 'Confirm 18+ Above'
                 : `Add to Cart · ${formatCurrency(totalPrice, currency)}`}

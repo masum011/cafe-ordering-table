@@ -26,7 +26,7 @@ export function AdminTablesPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-[#1C1917] tracking-tight">Table Management</h1>
           <p className="text-xs text-[#6B6661] mt-0.5">
-            12 outlet tables · Tap any table to manage rounds, items, and billing
+            12 tables · Available → Pending → Payment Pending after order confirmation
           </p>
         </div>
 
@@ -52,7 +52,9 @@ export function AdminTablesPage() {
             const sess = t.session;
             const isOccupied = t.status !== 'Available';
             const borderTone =
-              t.status === 'Order Ready'
+              t.status === 'Pending'
+                ? 'border-amber-300'
+                : t.status === 'Order Ready'
                 ? 'border-[#1B4D3E]'
                 : t.status === 'Payment Pending'
                 ? 'border-rose-300'

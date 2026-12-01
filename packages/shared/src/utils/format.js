@@ -38,19 +38,17 @@ export function formatDuration(startedAt) {
 export const ORDER_STATUS_FLOW = [
   'Pending',
   'Confirmed',
-  'Served',
 ];
 
 export const ALL_ORDER_STATUSES = [
   'Pending',
   'Confirmed',
-  'Served',
-  'Completed',
   'Cancelled',
 ];
 
 export const TABLE_STATUS_LIST = [
   'Available',
+  'Pending',
   'Occupied',
   'Order Ready',
   'Payment Pending',

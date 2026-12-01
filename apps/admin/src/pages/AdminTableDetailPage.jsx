@@ -9,20 +9,20 @@ import {
   Printer,
   CreditCard,
   CheckCircle2,
-  Clock,
   Pencil,
+  Search,
 } from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { StatusBadge } from '@cafe/shared/components/ui/StatusBadge.jsx';
 import { ModalSheet } from '@cafe/shared/components/ui/ModalSheet.jsx';
 import { ConfirmDialog } from '@cafe/shared/components/ui/ConfirmDialog.jsx';
 import { PrintableReceipt } from '@cafe/shared/components/ui/PrintableReceipt.jsx';
+import { ProductMedia } from '@cafe/shared/components/ui/ProductMedia.jsx';
 import { ListSkeleton } from '@cafe/shared/components/ui/Skeletons.jsx';
 import { useToast } from '@cafe/shared/components/ui/ToastProvider.jsx';
 import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 import {
   ALL_ORDER_STATUSES,
-  TABLE_STATUS_LIST,
   formatCurrency,
   formatDateTime,
   formatDuration,
@@ -35,10 +35,15 @@ export function AdminTableDetailPage() {
   const { showToast } = useToast();
 
   const [addItemModal, setAddItemModal] = useState({ open: false, targetOrderId: null });
+  const [cancelOrderTarget, setCancelOrderTarget] = useState(null);
   const [selectedProdId, setSelectedProdId] = useState('');
   const [selectedVariant, setSelectedVariant] = useState('');
   const [selectedQty, setSelectedQty] = useState(1);
   const [selectedInstructions, setSelectedInstructions] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [productSearch, setProductSearch] = useState('');
+  const [draftItems, setDraftItems] = useState([]);
+  const [isRefreshingAfterOrder, setIsRefreshingAfterOrder] = useState(false);
 
   const [editInstrItem, setEditInstrItem] = useState(null);
   const [editInstrText, setEditInstrText] = useState('');
@@ -47,9 +52,9 @@ export function AdminTableDetailPage() {
   const [payMethod, setPayMethod] = useState('UPI');
   const [payAmount, setPayAmount] = useState('');
   const [payRef, setPayRef] = useState('');
+  const [paymentComplete, setPaymentComplete] = useState(false);
 
   const [receiptOpen, setReceiptOpen] = useState(false);
-  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
 
   const { data: outlet } = useQuery({ queryKey: ['outlet'], queryFn: api.getOutlet });
   const { data: catalog } = useQuery({ queryKey: ['catalog'], queryFn: api.getCatalog });
@@ -60,27 +65,24 @@ export function AdminTableDetailPage() {
   });
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ['admin-table-detail', num] });
+    const tableRefresh = queryClient.invalidateQueries({ queryKey: ['admin-table-detail', num] });
     queryClient.invalidateQueries({ queryKey: ['admin-tables'] });
     queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
     queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
+    return tableRefresh;
   };
-
-  const tableStatusMut = useMutation({
-    mutationFn: (status) => api.updateTableStatus(num, status),
-    onSuccess: () => {
-      invalidate();
-      showToast('Table status updated');
-    },
-    onError: (err) => showToast(err.message, 'error'),
-  });
 
   const orderStatusMut = useMutation({
     mutationFn: ({ orderId, status }) => api.updateOrderStatus(orderId, status),
-    onSuccess: () => {
+    onSuccess: (_result, variables) => {
       invalidate();
-      showToast('Order status updated');
+      if (variables.status === 'Cancelled') {
+        setCancelOrderTarget(null);
+        showToast('Order cancelled');
+      } else {
+        showToast('Order status updated');
+      }
     },
     onError: (err) => showToast(err.message, 'error'),
   });
@@ -114,22 +116,28 @@ export function AdminTableDetailPage() {
         });
       }
       return api.addAdminTableOrder(num, {
-        items: [
-          {
-            product_id: selectedProdId,
-            variant_name: selectedVariant,
-            quantity: selectedQty,
-            special_instructions: selectedInstructions,
-          },
-        ],
+        items: draftItems.map(({ product_id, variant_name, quantity, special_instructions }) => ({
+          product_id,
+          variant_name,
+          quantity,
+          special_instructions,
+        })),
       });
     },
-    onSuccess: () => {
-      invalidate();
+    onSuccess: async () => {
+      setIsRefreshingAfterOrder(true);
       setAddItemModal({ open: false, targetOrderId: null });
+      setDraftItems([]);
       setSelectedQty(1);
       setSelectedInstructions('');
-      showToast('Product added to table');
+      try {
+        await invalidate();
+        showToast(addItemModal.targetOrderId ? 'Item added to round' : 'New round placed');
+      } catch (error) {
+        showToast(`Order saved, but table data could not refresh: ${error.message}`, 'error');
+      } finally {
+        setIsRefreshingAfterOrder(false);
+      }
     },
     onError: (err) => showToast(err.message, 'error'),
   });
@@ -144,18 +152,9 @@ export function AdminTableDetailPage() {
     onSuccess: () => {
       invalidate();
       setPaymentModalOpen(false);
+      setPaymentComplete(false);
       setPayRef('');
-      showToast('Payment recorded');
-    },
-    onError: (err) => showToast(err.message, 'error'),
-  });
-
-  const closeSessionMut = useMutation({
-    mutationFn: () => api.closeTableSession(num),
-    onSuccess: () => {
-      invalidate();
-      setCloseConfirmOpen(false);
-      showToast(`Table ${String(num).padStart(2, '0')} settled and freed`);
+      showToast(paymentComplete ? `Payment complete — Table ${String(num).padStart(2, '0')} freed` : 'Partial payment recorded');
     },
     onError: (err) => showToast(err.message, 'error'),
   });
@@ -166,19 +165,86 @@ export function AdminTableDetailPage() {
   const table = data?.table;
   const session = data?.session;
   const products = catalog?.products || [];
-  const selectedProd = products.find((p) => p.id === selectedProdId);
+  const categories = catalog?.categories || [];
+  const availableProducts = products.filter((product) => !product.is_sold_out);
+  const selectedProd = availableProducts.find((p) => p.id === selectedProdId);
+  const searchTerm = productSearch.trim().toLowerCase();
+  const productGroups = categories
+    .filter((category) => selectedCategory === 'all' || category.id === selectedCategory)
+    .map((category) => ({
+      category,
+      products: availableProducts.filter((product) => {
+        if (product.category_id !== category.id) return false;
+        if (!searchTerm) return true;
+        return (
+          product.name.toLowerCase().includes(searchTerm) ||
+          (product.description || '').toLowerCase().includes(searchTerm)
+        );
+      }),
+    }))
+    .filter((group) => group.products.length > 0);
+  const selectedVariantOption = selectedProd?.variants?.find((variant) => variant.name === selectedVariant);
+  const selectedUnitPrice =
+    Number(selectedProd?.price || 0) + Number(selectedVariantOption?.priceDelta || 0);
+  const draftQuantity = draftItems.reduce((sum, item) => sum + item.quantity, 0);
+  const draftTotal = draftItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
   const balance = session
     ? Math.max(0, Number(session.total_amount || 0) - Number(session.paid_amount || 0))
     : 0;
 
   const openAddModal = (targetOrderId = null) => {
-    const first = products[0];
+    const first = availableProducts[0];
     setSelectedProdId(first?.id || '');
     setSelectedVariant(first?.variants?.[0]?.name || '');
     setSelectedQty(1);
     setSelectedInstructions('');
+    setDraftItems([]);
+    setSelectedCategory('all');
+    setProductSearch('');
     setAddItemModal({ open: true, targetOrderId });
+  };
+
+  const handleProductSelection = (product) => {
+    if (addItemModal.targetOrderId) {
+      setSelectedProdId(product.id);
+      setSelectedVariant(product.variants?.[0]?.name || '');
+      setSelectedQty(1);
+      setSelectedInstructions('');
+      return;
+    }
+
+    const variantName = product.variants?.[0]?.name || '';
+    const variant = product.variants?.find((item) => item.name === variantName);
+    const unitPrice = Number(product.price || 0) + Number(variant?.priceDelta || 0);
+    setSelectedProdId(product.id);
+    setDraftItems((current) => {
+      const existingIndex = current.findIndex(
+        (item) =>
+          item.product_id === product.id &&
+          item.variant_name === variantName &&
+          !item.special_instructions
+      );
+      if (existingIndex < 0) {
+        return [
+          ...current,
+          {
+            id: `${product.id}-${variantName}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            product_id: product.id,
+            product_name: product.name,
+            variant_name: variantName,
+            unitPrice,
+            quantity: 1,
+            special_instructions: '',
+          },
+        ];
+      }
+      return current.map((item, index) =>
+        index === existingIndex
+          ? { ...item, quantity: Math.min(50, item.quantity + 1) }
+          : item
+      );
+    });
   };
 
   return (
@@ -209,20 +275,6 @@ export function AdminTableDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <select
-            value={table?.status || 'Available'}
-            onChange={(e) => tableStatusMut.mutate(e.target.value)}
-            disabled={tableStatusMut.isPending}
-            aria-busy={tableStatusMut.isPending}
-            aria-label="Change table status"
-            className="h-10 px-3 rounded-xl border border-[#E7E5E0] bg-white text-xs font-medium text-[#1C1917]"
-          >
-            {TABLE_STATUS_LIST.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-          {tableStatusMut.isPending && <LoadingSpinner />}
-
           <button
             type="button"
             onClick={() => openAddModal(null)}
@@ -263,37 +315,47 @@ export function AdminTableDetailPage() {
                     <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-[#F3F2EE]">
                       Round {ord.round_number}
                     </span>
-                    <span className="font-mono text-xs text-[#6B6661]">{ord.order_number}</span>
-                    <span className="text-xs text-[#6B6661] inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {formatDateTime(ord.created_at)}
-                    </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={ord.status}
-                      onChange={(e) => orderStatusMut.mutate({ orderId: ord.id, status: e.target.value })}
-                      disabled={orderStatusMut.isPending}
-                      aria-busy={orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id}
-                      className="h-9 px-2.5 rounded-lg border border-[#E7E5E0] bg-[#FAFAF8] text-xs font-semibold text-[#1C1917]"
-                    >
-                      {ALL_ORDER_STATUSES.map((st) => (
-                        <option key={st} value={st}>{st}</option>
-                      ))}
-                    </select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ord.status === 'Cancelled' ? (
+                      <StatusBadge status={ord.status} type="order" compact />
+                    ) : (
+                      <select
+                        value={ord.status}
+                        onChange={(e) => orderStatusMut.mutate({ orderId: ord.id, status: e.target.value })}
+                        disabled={orderStatusMut.isPending}
+                        aria-busy={orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id}
+                        className="h-9 px-2.5 rounded-lg border border-[#E7E5E0] bg-[#FAFAF8] text-xs font-semibold text-[#1C1917]"
+                      >
+                        {ALL_ORDER_STATUSES.filter((status) => status !== 'Cancelled').map((status) => (
+                          <option key={status} value={status}>{status}</option>
+                        ))}
+                      </select>
+                    )}
                     {orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id && <LoadingSpinner className="w-3.5 h-3.5" />}
-                    {ord.status !== 'Served' && ord.status !== 'Cancelled' && (
+                    {ord.status !== 'Confirmed' && ord.status !== 'Cancelled' && (
                       <button
                         type="button"
                         disabled={orderStatusMut.isPending}
-                        onClick={() => orderStatusMut.mutate({ orderId: ord.id, status: 'Served' })}
+                        onClick={() => orderStatusMut.mutate({ orderId: ord.id, status: 'Confirmed' })}
                         aria-busy={orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id}
                         className="min-h-[36px] px-2.5 rounded-lg bg-[#1B4D3E]/10 text-[#1B4D3E] text-xs font-semibold hover:bg-[#1B4D3E] hover:text-white transition-colors whitespace-nowrap disabled:opacity-60 inline-flex items-center gap-1.5"
                       >
                         {orderStatusMut.isPending && orderStatusMut.variables?.orderId === ord.id
                           ? <><LoadingSpinner className="w-3.5 h-3.5" /> Updating...</>
-                          : 'Mark Served'}
+                          : 'Mark Confirmed'}
+                      </button>
+                    )}
+                    {ord.status !== 'Cancelled' && (
+                      <button
+                        type="button"
+                        disabled={orderStatusMut.isPending}
+                        onClick={() => setCancelOrderTarget(ord)}
+                        aria-label={`Cancel order ${ord.order_number}`}
+                        className="min-h-[36px] px-2.5 rounded-lg border border-red-200 bg-red-50 text-[#B91C1C] text-xs font-semibold hover:bg-[#B91C1C] hover:text-white transition-colors whitespace-nowrap disabled:opacity-60"
+                      >
+                        Cancel
                       </button>
                     )}
                   </div>
@@ -308,11 +370,6 @@ export function AdminTableDetailPage() {
                           {item.product_name}
                           {item.variant_name ? <span className="text-xs text-[#6B6661]"> ({item.variant_name})</span> : null}
                         </div>
-                        {item.addons?.length > 0 && (
-                          <div className="text-xs text-[#6B6661]">
-                            + {item.addons.map((a) => a.addon_name).join(', ')}
-                          </div>
-                        )}
                         {item.special_instructions && (
                           <div className="text-xs text-amber-800">Note: {item.special_instructions}</div>
                         )}
@@ -440,14 +497,30 @@ export function AdminTableDetailPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    setPaymentComplete(false);
                     setPayAmount(balance > 0 ? String(balance) : String(session.total_amount || 0));
                     setPaymentModalOpen(true);
                   }}
                   className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] hover:bg-[#143A2E] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
                 >
                   <CreditCard className="w-4 h-4" />
-                  <span>Record Payment</span>
+                  <span>Record Partial Payment</span>
                 </button>
+
+                {balance > 0.01 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentComplete(true);
+                      setPayAmount(String(balance));
+                      setPaymentModalOpen(true);
+                    }}
+                    className="w-full min-h-[44px] rounded-xl border border-[#1B4D3E] bg-white text-[#1B4D3E] text-sm font-bold inline-flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Payment Complete</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -456,15 +529,6 @@ export function AdminTableDetailPage() {
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print Receipt / Bill</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setCloseConfirmOpen(true)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#1B4D3E]/30 bg-[#1B4D3E]/5 hover:bg-[#1B4D3E]/10 text-[#1B4D3E] text-sm font-semibold inline-flex items-center justify-center gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Close &amp; Free Table</span>
                 </button>
               </div>
 
@@ -492,75 +556,312 @@ export function AdminTableDetailPage() {
         footer={
           <button
             type="button"
-            disabled={!selectedProdId || addProductMut.isPending}
+            disabled={
+              (addItemModal.targetOrderId ? !selectedProd : draftItems.length === 0) ||
+              addProductMut.isPending
+            }
             onClick={() => addProductMut.mutate()}
             className="w-full min-h-[44px] rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold disabled:opacity-50"
           >
             {addProductMut.isPending
               ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Adding...</span>
-              : 'Add to Table Order'}
+              : addItemModal.targetOrderId
+                ? `Add Item · ${formatCurrency(selectedUnitPrice * selectedQty, currency)}`
+                : `Place Round · ${draftQuantity} ${draftQuantity === 1 ? 'item' : 'items'} · ${formatCurrency(draftTotal, currency)}`}
           </button>
         }
       >
         <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-[#1C1917] mb-1">Product</label>
-            <select
-              value={selectedProdId}
-              onChange={(e) => {
-                const next = products.find((p) => p.id === e.target.value);
-                setSelectedProdId(e.target.value);
-                setSelectedVariant(next?.variants?.[0]?.name || '');
-              }}
-              className="w-full h-11 px-3 rounded-xl border border-[#E7E5E0] bg-white text-sm"
-            >
-              {products.map((p) => (
-                <option key={p.id} value={p.id} disabled={p.is_sold_out}>
-                  {p.name} — {formatCurrency(p.price, currency)} {p.is_sold_out ? '(Sold Out)' : ''}
-                </option>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-[#1C1917]">Choose a category</p>
+            <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('all')}
+                className={`min-h-[36px] shrink-0 rounded-full border px-3 text-xs font-semibold ${
+                  selectedCategory === 'all'
+                    ? 'border-[#1B4D3E] bg-[#1B4D3E] text-white'
+                    : 'border-[#E7E5E0] bg-white text-[#44403C]'
+                }`}
+              >
+                All
+              </button>
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`min-h-[36px] shrink-0 rounded-full border px-3 text-xs font-semibold ${
+                    selectedCategory === category.id
+                      ? 'border-[#1B4D3E] bg-[#1B4D3E] text-white'
+                      : 'border-[#E7E5E0] bg-white text-[#44403C]'
+                  }`}
+                >
+                  {category.name}
+                </button>
               ))}
-            </select>
+            </div>
           </div>
 
-          {selectedProd?.variants?.length > 0 && (
-            <div>
-              <label className="block text-xs font-semibold text-[#1C1917] mb-1">Variant</label>
-              <select
-                value={selectedVariant}
-                onChange={(e) => setSelectedVariant(e.target.value)}
-                className="w-full h-11 px-3 rounded-xl border border-[#E7E5E0] bg-white text-sm"
-              >
-                {selectedProd.variants.map((v) => (
-                  <option key={v.name} value={v.name}>
-                    {v.name} {v.priceDelta > 0 ? `(+${formatCurrency(v.priceDelta, currency)})` : ''}
-                  </option>
-                ))}
-              </select>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6661]" />
+            <input
+              type="search"
+              value={productSearch}
+              onChange={(e) => setProductSearch(e.target.value)}
+              placeholder="Search products..."
+              aria-label="Search products"
+              className="h-10 w-full rounded-xl border border-[#E7E5E0] bg-white pl-9 pr-3 text-sm focus:border-[#1B4D3E] focus:outline-none"
+            />
+          </div>
+
+          {!addItemModal.targetOrderId && draftItems.length > 0 && (
+            <section className="space-y-2 rounded-xl border border-[#E7E5E0] bg-[#FAFAF8] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#1C1917]">Round items</h3>
+                <span className="text-xs text-[#6B6661]">
+                  {draftQuantity} {draftQuantity === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+              <div className="max-h-48 divide-y divide-[#E7E5E0] overflow-y-auto overscroll-contain pr-1">
+                {draftItems.map((item) => {
+                  const product = availableProducts.find((entry) => entry.id === item.product_id);
+                  return (
+                    <div key={item.id} className="space-y-2 py-2 first:pt-0 last:pb-0">
+                      <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#1C1917]">{item.product_name}</p>
+                          <p className="truncate text-[11px] text-[#6B6661]">
+                            {formatCurrency(item.unitPrice * item.quantity, currency)}
+                          </p>
+                        </div>
+                        <div className="flex h-8 shrink-0 items-center rounded-lg border border-[#E7E5E0] bg-white">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftItems((current) =>
+                                current.map((draftItem) =>
+                                  draftItem.id === item.id
+                                    ? { ...draftItem, quantity: Math.max(1, draftItem.quantity - 1) }
+                                    : draftItem
+                                )
+                              )
+                            }
+                            className="flex h-8 w-7 items-center justify-center rounded-l-lg hover:bg-[#F3F2EE]"
+                            aria-label={`Decrease ${item.product_name} quantity`}
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="w-6 text-center font-mono text-xs font-semibold">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftItems((current) =>
+                                current.map((draftItem) =>
+                                  draftItem.id === item.id
+                                    ? { ...draftItem, quantity: Math.min(50, draftItem.quantity + 1) }
+                                    : draftItem
+                                )
+                              )
+                            }
+                            className="flex h-8 w-7 items-center justify-center rounded-r-lg hover:bg-[#F3F2EE]"
+                            aria-label={`Increase ${item.product_name} quantity`}
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDraftItems((current) => current.filter((draftItem) => draftItem.id !== item.id))}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6B6661] hover:bg-red-50 hover:text-[#B91C1C]"
+                          aria-label={`Remove ${item.product_name}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      {product?.variants?.length > 0 && (
+                        <select
+                          value={item.variant_name}
+                          onChange={(e) => {
+                            const variantName = e.target.value;
+                            const variant = product.variants.find((entry) => entry.name === variantName);
+                            const unitPrice = Number(product.price || 0) + Number(variant?.priceDelta || 0);
+                            setDraftItems((current) =>
+                              current.map((draftItem) =>
+                                draftItem.id === item.id
+                                  ? { ...draftItem, variant_name: variantName, unitPrice }
+                                  : draftItem
+                              )
+                            );
+                          }}
+                          aria-label={`Variant for ${item.product_name}`}
+                          className="h-9 w-full rounded-lg border border-[#E7E5E0] bg-white px-2 text-xs"
+                        >
+                          {product.variants.map((variant) => (
+                            <option key={variant.name} value={variant.name}>
+                              {variant.name}
+                              {Number(variant.priceDelta) > 0
+                                ? ` (+${formatCurrency(variant.priceDelta, currency)})`
+                                : ''}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {!catalog ? (
+            <div className="rounded-xl border border-[#E7E5E0] bg-[#FAFAF8] p-4 text-center text-sm text-[#6B6661]">
+              Loading products...
+            </div>
+          ) : productGroups.length > 0 ? (
+            <div className="max-h-64 space-y-4 overflow-y-auto pr-1">
+              {productGroups.map(({ category, products: categoryProducts }) => (
+                <section key={category.id} className="space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[#6B6661]">
+                    {category.name}
+                  </h3>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {categoryProducts.map((product) => {
+                      const addedQuantity = draftItems
+                        .filter((item) => item.product_id === product.id)
+                        .reduce((sum, item) => sum + item.quantity, 0);
+                      const isSelected = addItemModal.targetOrderId
+                        ? selectedProdId === product.id
+                        : addedQuantity > 0;
+                      return (
+                        <button
+                          key={product.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleProductSelection(product)}
+                          className={`flex min-w-0 items-center gap-2.5 rounded-xl border p-2 text-left transition-colors ${
+                            isSelected
+                              ? 'border-[#1B4D3E] bg-[#1B4D3E]/5 ring-1 ring-[#1B4D3E]/20'
+                              : 'border-[#E7E5E0] bg-white hover:bg-[#FAFAF8]'
+                          }`}
+                        >
+                          <ProductMedia
+                            src={product.image_url}
+                            name={product.name}
+                            requiresAge={product.requires_age_verification}
+                            aspectClass="h-12 w-12 shrink-0"
+                            className="rounded-lg"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block line-clamp-2 text-sm font-semibold text-[#1C1917]">
+                              {product.name}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-[#6B6661]">
+                              {formatCurrency(product.price, currency)}
+                              {product.variants?.length > 0 && ` · ${product.variants.length} sizes`}
+                            </span>
+                          </span>
+                          {addedQuantity > 0 && !addItemModal.targetOrderId ? (
+                            <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-[#1B4D3E] px-1.5 text-[10px] font-bold text-white">
+                              {addedQuantity}
+                            </span>
+                          ) : isSelected ? (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4D3E]" />
+                          ) : (
+                            <Plus className="h-4 w-4 shrink-0 text-[#6B6661]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[#E7E5E0] bg-[#FAFAF8] p-4 text-center text-sm text-[#6B6661]">
+              No available products in this category.
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-semibold text-[#1C1917] mb-1">Quantity</label>
-            <input
-              type="number"
-              min={1}
-              max={50}
-              value={selectedQty}
-              onChange={(e) => setSelectedQty(Math.max(1, Number(e.target.value)))}
-              className="w-full h-11 px-3 rounded-xl border border-[#E7E5E0] bg-white text-sm font-mono"
-            />
-          </div>
+          {selectedProd && addItemModal.targetOrderId && (
+            <div className="space-y-3 rounded-xl border border-[#E7E5E0] bg-[#FAFAF8] p-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#6B6661]">Selected Product</p>
+                  <p className="truncate text-sm font-bold text-[#1C1917]">{selectedProd.name}</p>
+                </div>
+                <p className="shrink-0 font-mono text-sm font-bold text-[#1C1917]">
+                  {formatCurrency(selectedUnitPrice, currency)}
+                </p>
+              </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#1C1917] mb-1">Special Instructions</label>
-            <input
-              type="text"
-              value={selectedInstructions}
-              onChange={(e) => setSelectedInstructions(e.target.value)}
-              placeholder="Optional preparation note..."
-              className="w-full h-11 px-3 rounded-xl border border-[#E7E5E0] bg-white text-sm"
-            />
-          </div>
+              {selectedProd.variants?.length > 0 && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#1C1917]">Variant</label>
+                  <select
+                    value={selectedVariant}
+                    onChange={(e) => setSelectedVariant(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-[#E7E5E0] bg-white px-3 text-sm"
+                  >
+                    {selectedProd.variants.map((variant) => (
+                      <option key={variant.name} value={variant.name}>
+                        {variant.name}
+                        {Number(variant.priceDelta) > 0
+                          ? ` (+${formatCurrency(variant.priceDelta, currency)})`
+                          : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#1C1917]">Quantity</label>
+                  <div className="flex h-10 items-center rounded-xl border border-[#E7E5E0] bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQty((quantity) => Math.max(1, quantity - 1))}
+                      className="flex h-10 w-10 items-center justify-center rounded-l-xl text-[#1C1917] hover:bg-[#F3F2EE]"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={selectedQty}
+                      onChange={(e) => setSelectedQty(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
+                      className="h-10 min-w-0 flex-1 border-x border-[#E7E5E0] text-center text-sm font-mono"
+                      aria-label="Quantity"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQty((quantity) => Math.min(50, quantity + 1))}
+                      className="flex h-10 w-10 items-center justify-center rounded-r-xl text-[#1C1917] hover:bg-[#F3F2EE]"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#1C1917]">
+                    Special Instructions
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedInstructions}
+                    onChange={(e) => setSelectedInstructions(e.target.value)}
+                    placeholder="Optional preparation note..."
+                    className="h-10 w-full rounded-xl border border-[#E7E5E0] bg-white px-3 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </ModalSheet>
 
@@ -601,8 +902,10 @@ export function AdminTableDetailPage() {
       <ModalSheet
         open={paymentModalOpen}
         onClose={() => setPaymentModalOpen(false)}
-        title="Record Table Payment"
-        subtitle={`Balance due: ${formatCurrency(balance, currency)}`}
+        title={paymentComplete ? 'Complete Table Payment' : 'Record Partial Payment'}
+        subtitle={paymentComplete
+          ? `Full payment ${formatCurrency(balance, currency)} — table will be freed automatically`
+          : `Balance due: ${formatCurrency(balance, currency)}`}
         footer={
           <button
             type="button"
@@ -613,7 +916,9 @@ export function AdminTableDetailPage() {
           >
             {recordPaymentMut.isPending
               ? <span className="inline-flex items-center gap-2"><LoadingSpinner /> Recording...</span>
-              : `Save Payment (${formatCurrency(payAmount || 0, currency)})`}
+              : paymentComplete
+                ? `Complete Payment (${formatCurrency(payAmount || 0, currency)})`
+                : `Save Partial Payment (${formatCurrency(payAmount || 0, currency)})`}
           </button>
         }
       >
@@ -683,21 +988,38 @@ export function AdminTableDetailPage() {
         <PrintableReceipt outlet={outlet} session={session} />
       </ModalSheet>
 
-      {/* Close Session Confirm */}
       <ConfirmDialog
-        open={closeConfirmOpen}
-        onClose={() => setCloseConfirmOpen(false)}
-        onConfirm={() => closeSessionMut.mutate()}
-        loading={closeSessionMut.isPending}
-        title={`Close Table ${String(num).padStart(2, '0')} Session?`}
-        description={
-          balance > 0.01
-            ? `There is still an unpaid balance of ${formatCurrency(balance, currency)}. Are you sure you want to close and free this table?`
-            : 'All rounds will be marked Completed and the table will become Available for new guests.'
+        open={Boolean(cancelOrderTarget)}
+        onClose={() => {
+          if (!orderStatusMut.isPending) setCancelOrderTarget(null);
+        }}
+        onConfirm={() =>
+          orderStatusMut.mutate({ orderId: cancelOrderTarget.id, status: 'Cancelled' })
         }
-        confirmLabel="Close & Free Table"
-        destructive={balance > 0.01}
+        loading={orderStatusMut.isPending}
+        title={`Cancel Round ${cancelOrderTarget?.round_number || ''}?`}
+        description={`Cancel order ${cancelOrderTarget?.order_number || ''}? If this is the last active round, the table will become available automatically.`}
+        confirmLabel="Cancel Order"
+        cancelLabel="Keep Order"
+        destructive
       />
+
+      {isRefreshingAfterOrder && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1C1917]/35 px-4 backdrop-blur-[2px]"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="flex items-center gap-3 rounded-2xl border border-[#E7E5E0] bg-white px-5 py-4 shadow-2xl">
+            <LoadingSpinner className="h-6 w-6 text-[#1B4D3E]" />
+            <div>
+              <p className="text-sm font-bold text-[#1C1917]">Refreshing table data</p>
+              <p className="mt-0.5 text-xs text-[#6B6661]">Loading the latest order and table status...</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

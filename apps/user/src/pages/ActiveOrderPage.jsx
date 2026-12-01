@@ -20,9 +20,7 @@ function OrderTimeline({ status }) {
   }
 
   const effectiveStatus =
-    status === 'Completed'
-      ? 'Served'
-      : status === 'Preparing' || status === 'Ready'
+    status === 'Preparing' || status === 'Ready'
       ? 'Confirmed'
       : status;
   const activeIdx = Math.max(0, ORDER_STATUS_FLOW.indexOf(effectiveStatus));
@@ -212,11 +210,6 @@ export function ActiveOrderPage() {
                         <span className="text-xs text-[#6B6661] font-normal"> ({item.variant_name})</span>
                       )}
                     </div>
-                    {item.addons?.length > 0 && (
-                      <div className="text-xs text-[#6B6661] mt-0.5">
-                        + {item.addons.map((a) => a.addon_name).join(', ')}
-                      </div>
-                    )}
                     {item.special_instructions && (
                       <div className="text-xs text-amber-800 mt-0.5">
                         Note: {item.special_instructions}

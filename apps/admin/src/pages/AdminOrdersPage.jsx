@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Clock, Bike, MapPin, Phone, CreditCard } from 'lucide-react';
+import { ArrowRight, Clock, Bike, MapPin, Phone, CreditCard, TrendingUp, ShoppingBag, Trophy } from 'lucide-react';
 import { api } from '@cafe/shared/services/api.js';
 import { StatusBadge } from '@cafe/shared/components/ui/StatusBadge.jsx';
 import { ModalSheet } from '@cafe/shared/components/ui/ModalSheet.jsx';
@@ -12,8 +12,6 @@ import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 
 const NEXT_STAGE = {
   Pending: 'Confirmed',
-  Confirmed: 'Served',
-  Served: 'Completed',
 };
 
 export function AdminOrdersPage() {
@@ -21,8 +19,6 @@ export function AdminOrdersPage() {
   const { showToast } = useToast();
 
   const [statusFilter, setStatusFilter] = useState('All');
-  const [tableFilter, setTableFilter] = useState('All');
-  const [orderTypeFilter, setOrderTypeFilter] = useState('All');
   const [payOrder, setPayOrder] = useState(null);
   const [payMethod, setPayMethod] = useState('Cash');
   const [payAmount, setPayAmount] = useState('');
@@ -30,14 +26,16 @@ export function AdminOrdersPage() {
 
   const { data: outlet } = useQuery({ queryKey: ['outlet'], queryFn: api.getOutlet });
   const { data: orders = [], isLoading } = useQuery({
-    queryKey: ['admin-orders', 'active', statusFilter, tableFilter, orderTypeFilter],
+    queryKey: ['admin-orders', 'active', statusFilter],
     queryFn: () =>
       api.getAdminOrders({
         scope: 'active',
         status: statusFilter,
-        table_number: orderTypeFilter === 'local_delivery' ? 'All' : tableFilter,
-        order_type: orderTypeFilter,
       }),
+  });
+  const { data: todaySales, isLoading: todaySalesLoading } = useQuery({
+    queryKey: ['admin-today-product-sales'],
+    queryFn: api.getAdminTodayProductSales,
   });
 
   const statusMut = useMutation({
@@ -46,6 +44,7 @@ export function AdminOrdersPage() {
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
       queryClient.invalidateQueries({ queryKey: ['admin-tables'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-today-product-sales'] });
       showToast('Order updated');
     },
     onError: (err) => showToast(err.message, 'error'),
@@ -62,6 +61,7 @@ export function AdminOrdersPage() {
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
       queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-today-product-sales'] });
       setPayOrder(null);
       setPayRef('');
       showToast('Payment recorded');
@@ -70,6 +70,8 @@ export function AdminOrdersPage() {
   });
 
   const currency = outlet?.currency_symbol || '₹';
+  const todaySalesSummary = todaySales || { sales: 0, order_count: 0, average_order: 0, products: [], top_product: null };
+  const topProducts = todaySalesSummary.products.slice(0, 5);
 
   return (
     <div className="space-y-4">
@@ -78,40 +80,85 @@ export function AdminOrdersPage() {
           <h1 className="text-xl md:text-2xl font-bold text-[#1C1917] tracking-tight">Live Orders</h1>
           <p className="text-xs text-[#6B6661] mt-0.5">Real-time queue for At Outlet tables and Local Delivery</p>
         </div>
+      </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <select
-            value={orderTypeFilter}
-            onChange={(e) => setOrderTypeFilter(e.target.value)}
-            aria-label="Filter by order preference"
-            className="h-10 px-3 rounded-xl border border-[#E7E5E0] bg-white text-xs font-medium"
-          >
-            <option value="All">All Preferences</option>
-            <option value="at_outlet">At Outlet</option>
-            <option value="local_delivery">Local Delivery</option>
-          </select>
+      <section aria-label="Today's sales summary" className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[#1C1917]">Today&apos;s Sales</h2>
+          <span className="text-[11px] text-[#6B6661]">Live update</span>
+        </div>
 
-          {orderTypeFilter !== 'local_delivery' && (
-            <select
-              value={tableFilter}
-              onChange={(e) => setTableFilter(e.target.value)}
-              aria-label="Filter by table"
-              className="h-10 px-3 rounded-xl border border-[#E7E5E0] bg-white text-xs font-medium"
-            >
-              <option value="All">All Tables</option>
-              {Array.from({ length: 12 }).map((_, idx) => (
-                <option key={idx + 1} value={idx + 1}>
-                  Table {String(idx + 1).padStart(2, '0')}
-                </option>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-2xl bg-[#1B4D3E] p-3 text-white min-w-0">
+            <TrendingUp className="w-4 h-4 opacity-80" />
+            <p className="mt-2 text-[10px] opacity-80">Sales</p>
+            <p className="mt-0.5 font-mono text-sm sm:text-lg font-bold truncate tabular-nums">
+              {todaySalesLoading ? '...' : formatCurrency(todaySalesSummary.sales, currency)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#E7E5E0] bg-white p-3 min-w-0">
+            <ShoppingBag className="w-4 h-4 text-[#1B4D3E]" />
+            <p className="mt-2 text-[10px] text-[#6B6661]">Orders</p>
+            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums">
+              {todaySalesLoading ? '...' : todaySalesSummary.order_count}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#E7E5E0] bg-white p-3 min-w-0">
+            <Trophy className="w-4 h-4 text-[#1B4D3E]" />
+            <p className="mt-2 text-[10px] text-[#6B6661]">Avg. Order</p>
+            <p className="mt-0.5 font-mono text-sm sm:text-lg font-bold truncate tabular-nums">
+              {todaySalesLoading ? '...' : formatCurrency(todaySalesSummary.average_order, currency)}
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E7E5E0] bg-white p-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-xs font-bold text-[#1C1917]">Product Sales</h3>
+            {todaySalesSummary.top_product && (
+              <span className="text-[10px] px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 whitespace-nowrap">
+                Top: {todaySalesSummary.top_product.name}
+              </span>
+            )}
+          </div>
+
+          {todaySalesLoading ? (
+            <div className="mt-3 h-16 rounded-xl bg-[#F3F2EE] animate-pulse" />
+          ) : topProducts.length === 0 ? (
+            <p className="py-5 text-center text-xs text-[#6B6661]">No product sales today</p>
+          ) : (
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              {topProducts.map((product, index) => (
+                <div
+                  key={product.name}
+                  className={`rounded-xl border p-2.5 min-w-0 ${
+                    index === 0
+                      ? 'border-amber-300 bg-amber-50/70'
+                      : 'border-[#E7E5E0] bg-[#FAFAF8]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#1C1917] truncate" title={product.name}>
+                      {product.name}
+                    </p>
+                    {index === 0 && <Trophy className="w-3.5 h-3.5 shrink-0 text-amber-700" />}
+                  </div>
+                  <div className="mt-1.5 flex items-end justify-between gap-2">
+                    <span className="text-[10px] text-[#6B6661]">{product.quantity} sold</span>
+                    <span className="font-mono text-xs font-bold text-[#1C1917] tabular-nums">
+                      {formatCurrency(product.sales, currency)}
+                    </span>
+                  </div>
+                </div>
               ))}
-            </select>
+            </div>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Status Filter Strip */}
       <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {['All', 'Pending', 'Confirmed', 'Served'].map((st) => (
+        {['All', 'Pending', 'Confirmed'].map((st) => (
           <button
             key={st}
             type="button"
@@ -202,11 +249,6 @@ export function AdminOrdersPage() {
                           <span className="font-mono font-semibold mr-1.5">{it.quantity}×</span>
                           <span className="font-medium text-[#1C1917]">{it.product_name}</span>
                           {it.variant_name && <span className="text-[#6B6661]"> ({it.variant_name})</span>}
-                          {it.addons?.length > 0 && (
-                            <div className="text-[11px] text-[#6B6661]">
-                              + {it.addons.map((a) => a.addon_name).join(', ')}
-                            </div>
-                          )}
                           {it.special_instructions && (
                             <div className="text-[11px] text-amber-800">Note: {it.special_instructions}</div>
                           )}

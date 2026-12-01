@@ -1,9 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-function makeCartKey(productId, variantName, addons) {
-  const addonIds = (addons || []).map((a) => a.id).sort().join(',');
-  return `${productId}::${variantName || ''}::${addonIds}`;
+function makeCartKey(productId, variantName) {
+  return `${productId}::${variantName || ''}`;
 }
 
 export const useCartStore = create(
@@ -12,10 +11,9 @@ export const useCartStore = create(
       items: [],
       orderNotes: '',
 
-      addItem: ({ product, variantName = '', variantPriceDelta = 0, addons = [], quantity = 1, specialInstructions = '' }) => {
+      addItem: ({ product, variantName = '', variantPriceDelta = 0, quantity = 1, specialInstructions = '' }) => {
         const unitPrice = Number(product.price) + Number(variantPriceDelta || 0);
-        const addonsTotal = addons.reduce((acc, a) => acc + Number(a.price || 0), 0);
-        const cartKey = makeCartKey(product.id, variantName, addons);
+        const cartKey = makeCartKey(product.id, variantName);
         const current = get().items;
 
         // Merge identical items only if specialInstructions match
@@ -44,8 +42,6 @@ export const useCartStore = create(
                 requiresAgeVerification: Boolean(product.requires_age_verification),
                 variantName,
                 unitPrice,
-                addons: addons.map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) })),
-                addonsTotal,
                 quantity,
                 specialInstructions: specialInstructions || '',
               },
@@ -78,6 +74,19 @@ export const useCartStore = create(
     }),
     {
       name: 'alder-bean-cart-v1',
+      version: 2,
+      migrate: (persistedState) => {
+        if (!persistedState || typeof persistedState !== 'object') return persistedState;
+        return {
+          ...persistedState,
+          items: Array.isArray(persistedState.items)
+            ? persistedState.items.map(({ addons, addonsTotal, ...item }) => ({
+                ...item,
+                cartKey: makeCartKey(item.productId, item.variantName),
+              }))
+            : [],
+        };
+      },
     }
   )
 );

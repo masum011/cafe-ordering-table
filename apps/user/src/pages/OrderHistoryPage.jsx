@@ -62,7 +62,7 @@ export function OrderHistoryPage() {
             <ReceiptText className="w-5 h-5" />
           </div>
           <p className="text-sm font-medium text-[#1C1917]">No order history yet</p>
-          <p className="text-xs text-[#6B6661]">Completed and active table orders will appear here.</p>
+          <p className="text-xs text-[#6B6661]">Closed and active table sessions will appear here.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -91,7 +91,7 @@ export function OrderHistoryPage() {
                           : `Table ${String(sess.table_number).padStart(2, '0')}`}
                       </span>
                       <span className="text-xs text-[#6B6661]">
-                        {sess.status === 'Closed' ? 'Completed' : 'Active Session'}
+                        {sess.status === 'Closed' ? 'Closed' : 'Active Session'}
                       </span>
                       <StatusBadge status={sess.payment_status} type="payment" compact />
                     </div>
@@ -138,12 +138,6 @@ export function OrderHistoryPage() {
                                       {it.quantity}× {it.product_name}
                                       {it.variant_name ? ` (${it.variant_name})` : ''}
                                     </span>
-                                    {it.addons?.length > 0 && (
-                                      <span className="text-[#6B6661]">
-                                        {' '}
-                                        + {it.addons.map((a) => a.addon_name).join(', ')}
-                                      </span>
-                                    )}
                                   </div>
                                   <span className="font-mono tabular-nums shrink-0">
                                     {formatCurrency(it.line_total, currency)}

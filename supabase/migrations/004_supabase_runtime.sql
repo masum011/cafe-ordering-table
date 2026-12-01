@@ -399,7 +399,7 @@ BEGIN
   IF v_session.table_id IS NOT NULL AND v_session.status != 'Closed' THEN
     SELECT CASE
       WHEN COUNT(*) > 0
-        AND BOOL_AND(status IN ('Served', 'Completed'))
+        AND BOOL_AND(status = 'Confirmed')
         AND v_payment_status != 'Paid' THEN 'Payment Pending'
       ELSE 'Occupied'
     END
@@ -456,7 +456,7 @@ DECLARE
   v_order public.orders%ROWTYPE;
 BEGIN
   IF NOT public.is_staff() THEN RAISE EXCEPTION 'Staff authentication required'; END IF;
-  IF p_status NOT IN ('Pending', 'Confirmed', 'Served', 'Completed', 'Cancelled') THEN
+  IF p_status NOT IN ('Pending', 'Confirmed', 'Cancelled') THEN
     RAISE EXCEPTION 'Invalid order status';
   END IF;
   SELECT * INTO v_order FROM public.orders WHERE id = p_order_id FOR UPDATE;
@@ -467,11 +467,11 @@ BEGIN
   VALUES (p_order_id, v_order.status, p_status, auth.uid(), COALESCE(p_note, ''));
 
   PERFORM public.recalculate_session_totals(v_order.session_id);
-  IF v_order.order_type = 'local_delivery' AND p_status IN ('Completed', 'Cancelled')
+  IF v_order.order_type = 'local_delivery' AND p_status = 'Cancelled'
      AND NOT EXISTS (
        SELECT 1 FROM public.orders
        WHERE session_id = v_order.session_id
-         AND status NOT IN ('Completed', 'Cancelled')
+         AND status != 'Cancelled'
      ) THEN
     UPDATE public.table_sessions
     SET status = 'Closed', closed_at = NOW(), updated_at = NOW()
@@ -645,9 +645,6 @@ BEGIN
     RAISE EXCEPTION 'No active session on this table';
   END IF;
   v_session_id := v_table.active_session_id;
-  UPDATE public.orders
-  SET status = 'Completed', updated_at = NOW()
-  WHERE session_id = v_session_id AND status NOT IN ('Cancelled', 'Completed');
   UPDATE public.table_sessions
   SET status = 'Closed', closed_at = NOW(), updated_at = NOW()
   WHERE id = v_session_id;
