@@ -30,8 +30,8 @@ export function TableEntryRedirect() {
 
   useEffect(() => {
     const num = Number(tableNumber);
-    if (!num || num < 1 || num > 12) {
-      setError('Invalid table QR code. Please select a table between 1 and 12.');
+    if (!num || num < 1 || num > 18) {
+      setError('Invalid table QR code. Please select a table between 1 and 18.');
       return;
     }
 
@@ -127,7 +127,7 @@ export function TableLandingPage() {
       navigate('/menu', { replace: true });
       return;
     }
-    if (orderPreference === 'at_outlet' && tableNumber && tableNumber >= 1 && tableNumber <= 12) {
+    if (orderPreference === 'at_outlet' && tableNumber && tableNumber >= 1 && tableNumber <= 18) {
       navigate('/menu', { replace: true });
     }
   }, [isSwitching, orderPreference, tableNumber, deliveryInfo?.address, navigate]);
@@ -243,7 +243,7 @@ export function TableLandingPage() {
             <div>
               <div className="text-[15px] sm:text-lg font-bold text-[#352619]">At Outlet</div>
               <div className="text-xs sm:text-[13px] text-[#796958] leading-[1.25] mt-0.5">
-                Sit at Tables 01–12 &amp; order
+                Sit at Tables 01–18 &amp; order
               </div>
             </div>
           </button>
@@ -296,11 +296,11 @@ export function TableLandingPage() {
               <div className="rounded-[24px] border border-[#E3D3BF] bg-[#FFFDF8] p-3 sm:p-5 shadow-[0_12px_28px_rgba(92,63,36,0.08)]">
                 <div className="flex items-center justify-between mb-3 sm:mb-5">
                   <h2 className="text-xl sm:text-3xl font-bold text-[#352619]">Select Your Table</h2>
-                  <span className="text-sm sm:text-lg text-[#796958]">{tables.length || 12} Tables</span>
+                  <span className="text-sm sm:text-lg text-[#796958]">{tables.length || 18} Tables</span>
                 </div>
 
                 {isLoading ? (
-                  <TableGridSkeleton count={12} />
+                  <TableGridSkeleton count={18} />
                 ) : isError ? (
                   <div className="bg-white border border-[#E7E5E0] rounded-2xl p-6 text-center space-y-3">
                     <p className="text-sm text-[#B91C1C]">

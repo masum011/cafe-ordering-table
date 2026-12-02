@@ -48,7 +48,7 @@ DECLARE
   v_table public.restaurant_tables%ROWTYPE;
   v_session public.table_sessions%ROWTYPE;
 BEGIN
-  IF p_table_number < 1 OR p_table_number > 12 THEN
+  IF p_table_number < 1 OR p_table_number > 18 THEN
     RAISE EXCEPTION 'Invalid table number';
   END IF;
 

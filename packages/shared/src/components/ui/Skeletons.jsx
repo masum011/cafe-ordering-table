@@ -93,7 +93,7 @@ export function MenuCatalogSkeleton() {
   );
 }
 
-export function TableGridSkeleton({ count = 12 }) {
+export function TableGridSkeleton({ count = 18 }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4" aria-hidden="true">
       {Array.from({ length: count }).map((_, i) => (

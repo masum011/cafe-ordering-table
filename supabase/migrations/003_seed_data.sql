@@ -1,8 +1,8 @@
--- Migration 003: Seed 12 Tables, 6 Categories, Add-on Groups, Add-ons, and Initial Café Products
+-- Migration 003: Seed 18 Tables, 6 Categories, Add-on Groups, Add-ons, and Initial Café Products
 
 INSERT INTO public.restaurant_tables (table_number, label, capacity, status)
 SELECT n, 'Table ' || LPAD(n::TEXT, 2, '0'), CASE WHEN n <= 4 THEN 2 WHEN n <= 10 THEN 4 ELSE 6 END, 'Available'
-FROM generate_series(1, 12) AS n
+FROM generate_series(1, 18) AS n
 ON CONFLICT (table_number) DO NOTHING;
 
 INSERT INTO public.categories (name, slug, display_order, is_active) VALUES

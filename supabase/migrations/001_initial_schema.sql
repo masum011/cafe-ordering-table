@@ -90,10 +90,10 @@ CREATE TABLE IF NOT EXISTS public.product_addon_groups (
   UNIQUE (product_id, addon_group_id)
 );
 
--- 7. Restaurant Tables (12 tables for the single outlet)
+-- 7. Restaurant Tables (18 tables for the single outlet)
 CREATE TABLE IF NOT EXISTS public.restaurant_tables (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  table_number INTEGER NOT NULL UNIQUE CHECK (table_number BETWEEN 1 AND 12),
+  table_number INTEGER NOT NULL UNIQUE CHECK (table_number BETWEEN 1 AND 18),
   label TEXT NOT NULL,
   capacity INTEGER NOT NULL DEFAULT 4 CHECK (capacity > 0),
   status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Pending', 'Occupied', 'Order Ready', 'Payment Pending')),

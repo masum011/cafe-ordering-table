@@ -13,6 +13,12 @@ Single-outlet ordering for customers and café staff. The customer and admin app
    - `supabase/migrations/004_supabase_runtime.sql`
    - `supabase/migrations/005_seed_catalog.sql`
    - `supabase/migrations/006_fix_crypto_function_search_path.sql`
+   - `supabase/migrations/008_simplify_order_statuses.sql`
+   - `supabase/migrations/009_auto_free_paid_table.sql`
+   - `supabase/migrations/010_table_order_status_flow.sql`
+   - `supabase/migrations/011_free_table_after_cancel.sql`
+   - `supabase/migrations/012_add_six_restaurant_tables.sql`
+   - `supabase/migrations/013_business_investments.sql`
 4. Create each staff account in Supabase Authentication. Add its matching `profiles` row with the Auth user's UUID, email, full name, `role` (`admin` or `staff`), and `is_active = TRUE`. Public sign-up is not enabled.
 5. Restart the dev server after changing environment values.
 

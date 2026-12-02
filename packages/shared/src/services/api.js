@@ -116,6 +116,16 @@ function makeSlug(name, suffix = crypto.randomUUID().slice(0, 4)) {
   return `${slug}-${suffix}`;
 }
 
+function localDateStartIso(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  return new Date(year, month - 1, day).toISOString();
+}
+
+function localDateEndExclusiveIso(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  return new Date(year, month - 1, day + 1).toISOString();
+}
+
 export const api = {
   getOutlet: async () => {
     const data = unwrap(
@@ -537,6 +547,105 @@ export const api = {
       products,
       top_product: products[0] || null,
     };
+  },
+
+  getAdminInvestments: async ({ start_date, end_date } = {}) => {
+    await ensureStaff();
+    const db = requireSupabase();
+    const pageSize = 1000;
+    const [investments, salesOrders] = await Promise.all([
+      (async () => {
+        const rows = [];
+        for (let offset = 0; ; offset += pageSize) {
+          let query = db
+            .from('business_investments')
+            .select('id,category_id,product_id,amount,investment_date,note,created_at,categories(name),products(name)')
+            .order('investment_date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: false });
+          if (start_date) query = query.gte('investment_date', start_date);
+          if (end_date) query = query.lte('investment_date', end_date);
+          const batch = unwrap(await query.range(offset, offset + pageSize - 1));
+          rows.push(...batch);
+          if (batch.length < pageSize) break;
+        }
+        return rows;
+      })(),
+      (async () => {
+        const rows = [];
+        for (let offset = 0; ; offset += pageSize) {
+          let query = db
+            .from('orders')
+            .select('created_at,order_items(line_total,products(category_id))')
+            .eq('status', 'Confirmed')
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true });
+          if (start_date) query = query.gte('created_at', localDateStartIso(start_date));
+          if (end_date) query = query.lt('created_at', localDateEndExclusiveIso(end_date));
+          const batch = unwrap(await query.range(offset, offset + pageSize - 1));
+          rows.push(...batch);
+          if (batch.length < pageSize) break;
+        }
+        return rows;
+      })(),
+    ]);
+
+    const salesByCategory = new Map();
+    let sales = 0;
+    for (const order of salesOrders) {
+      for (const item of order.order_items || []) {
+        const amount = Number(item.line_total || 0);
+        const product = item.products;
+        sales += amount;
+        if (product?.category_id) {
+          salesByCategory.set(
+            product.category_id,
+            (salesByCategory.get(product.category_id) || 0) + amount
+          );
+        }
+      }
+    }
+
+    const investmentTotal = investments.reduce(
+      (sum, investment) => sum + Number(investment.amount || 0),
+      0
+    );
+    return {
+      investments,
+      sales_by_category: Object.fromEntries(salesByCategory),
+      totals: {
+        investment: investmentTotal,
+        sales,
+        profit_loss: sales - investmentTotal,
+      },
+    };
+  },
+  saveAdminInvestment: async (payload) => {
+    const staff = await ensureStaff();
+    const investment = {
+      category_id: payload.category_id,
+      product_id: payload.product_id || null,
+      amount: Number(payload.amount),
+      investment_date: payload.investment_date,
+      note: String(payload.note || '').trim(),
+    };
+    const db = requireSupabase();
+    if (payload.id) {
+      return unwrap(
+        await db.from('business_investments').update(investment).eq('id', payload.id).select().single()
+      );
+    }
+    return unwrap(
+      await db
+        .from('business_investments')
+        .insert({ ...investment, created_by: staff.id })
+        .select()
+        .single()
+    );
+  },
+  deleteAdminInvestment: async (id) => {
+    await ensureStaff();
+    return unwrap(await requireSupabase().from('business_investments').delete().eq('id', id));
   },
 
   getAdminCategories: async () => {

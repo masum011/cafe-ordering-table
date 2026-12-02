@@ -26,7 +26,7 @@ export function AdminTablesPage() {
         <div>
           <h1 className="text-xl md:text-2xl font-bold text-[#1C1917] tracking-tight">Table Management</h1>
           <p className="text-xs text-[#6B6661] mt-0.5">
-            12 tables · Available → Pending → Payment Pending after order confirmation
+            18 tables · Available → Pending → Payment Pending after order confirmation
           </p>
         </div>
 
@@ -42,7 +42,7 @@ export function AdminTablesPage() {
 
       {isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {Array.from({ length: 12 }).map((_, i) => (
+          {Array.from({ length: 18 }).map((_, i) => (
             <div key={i} className="h-36 rounded-2xl bg-white border border-[#E7E5E0] animate-pulse" />
           ))}
         </div>
@@ -105,7 +105,7 @@ export function AdminTablesPage() {
         </div>
       )}
 
-      {/* QR Codes Modal for All 12 Tables */}
+      {/* QR Codes Modal for All 18 Tables */}
       <ModalSheet
         open={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
@@ -113,7 +113,7 @@ export function AdminTablesPage() {
         subtitle="Scan or open a direct link to bind a customer device to that table"
         maxWidth="max-w-3xl"
       >
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="max-h-96 grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto overscroll-contain pr-1">
           {tables.map((t) => {
             const url = `${USER_APP_URL}/table/${t.table_number}`;
             return (

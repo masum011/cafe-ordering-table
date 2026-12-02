@@ -22,10 +22,15 @@ export function useRealtimeSync() {
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       queryClient.invalidateQueries({ queryKey: ['admin-payments'] });
       queryClient.invalidateQueries({ queryKey: ['admin-today-product-sales'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-investments'] });
     };
 
     const invalidateSettings = () => {
         queryClient.invalidateQueries({ queryKey: ['outlet'] });
+    };
+
+    const invalidateInvestments = () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-investments'] });
     };
 
     let supaChannel = null;
@@ -40,6 +45,7 @@ export function useRealtimeSync() {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, invalidateOrders)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'order_items' }, invalidateOrders)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, invalidateOrders)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'business_investments' }, invalidateInvestments)
         .subscribe();
     }
 

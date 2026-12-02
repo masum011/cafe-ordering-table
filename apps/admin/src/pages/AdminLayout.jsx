@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Coffee,
   Tags,
+  Wallet,
   History,
   CreditCard,
   Settings,
@@ -20,10 +21,11 @@ import { USER_APP_URL } from '@cafe/shared/lib/appUrls.js';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/tables', label: 'Tables (12)', icon: Grid2x2 },
+  { to: '/admin/tables', label: 'Tables (18)', icon: Grid2x2 },
   { to: '/admin/orders', label: 'Live Orders', icon: ClipboardList },
   { to: '/admin/products', label: 'Products', icon: Coffee },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/investments', label: 'Investments', icon: Wallet },
   { to: '/admin/history', label: 'Order History', icon: History },
   { to: '/admin/payments', label: 'Payments', icon: CreditCard },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
